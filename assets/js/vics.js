@@ -1,0 +1,775 @@
+/* =========================================================
+   VICS — 인터랙션
+   히어로 스크롤 시퀀스 · 필터/스켈레톤 · 모달/드로어 · 진단 추천 · 검색 · 비교 · 관심 목록 · 상담 폼 · 토스트
+   외부 라이브러리 없음
+   ========================================================= */
+(() => {
+  'use strict';
+  const D = JSON.parse(document.getElementById('vicsData').textContent);
+  const T = D.t;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const prog = (v, a, b) => clamp((v - a) / (b - a));
+  const ease = k => 1 - Math.pow(1 - k, 3);
+  const fmt = (s, o) => String(s || '').replace(/\{(\w+)\}/g, (m, k) => (o[k] ?? m));
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const RTL = document.documentElement.dir === 'rtl';
+  const PROGS = D.programs;
+  const PBYID = Object.fromEntries(PROGS.map(p => [p.id, p]));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } }
+  };
+  const icon = (id, cls = 'i') => `<svg class="${cls}"><use href="#${id}"/></svg>`;
+  const ptxt = id => T.programs.items[id];
+  const fieldName = f => f === 'general' ? T.general : (T.fields.items[f] || {}).name || f;
+  const countryNames = p => p.countries.map(c => T.countries[c]).join(' · ');
+  const img = path => D.base + 'assets/img/' + path;
+
+  // 크로미움이면 리퀴드 글래스 굴절 필터 사용
+  const ua = navigator.userAgent;
+  if (/Chrome\//.test(ua) && !/Firefox|CriOS|FxiOS/.test(ua) && !REDUCE) document.documentElement.classList.add('lg-svg');
+
+  /* ---------- 토스트 ---------- */
+  const toastBox = $('#toasts');
+  function toast(msg, opt = {}) {
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.innerHTML = icon(opt.icon || 'i-check') + `<span>${opt.html ? msg : esc(msg)}</span>`;
+    toastBox.appendChild(el);
+    while (toastBox.children.length > 3) toastBox.firstChild.remove();
+    // 열린 다이얼로그보다 위에 보이도록 top layer로 다시 올림
+    if (toastBox.showPopover) { try { if (toastBox.matches(':popover-open')) toastBox.hidePopover(); toastBox.showPopover(); } catch { } }
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.remove(); if (!toastBox.children.length && toastBox.hidePopover) { try { toastBox.hidePopover(); } catch { } } }, 380); }, opt.ms || 3200);
+    return el;
+  }
+
+  /* ---------- 다이얼로그 (모달·드로어·팔레트) ---------- */
+  const lastFocus = new WeakMap();
+  function openDlg(d) {
+    if (!d || d.open) return;
+    lastFocus.set(d, document.activeElement);
+    d.classList.remove('is-closing');
+    d.showModal();
+    document.documentElement.style.overflow = 'hidden';
+  }
+  function closeDlg(d) {
+    if (!d || !d.open || d.classList.contains('is-closing')) return;
+    d.classList.add('is-closing');
+    setTimeout(() => {
+      d.classList.remove('is-closing'); d.close();
+      if (!$$('dialog[open]').length) document.documentElement.style.overflow = '';
+      const f = lastFocus.get(d); if (f && f.focus) f.focus({ preventScroll: true });
+    }, REDUCE ? 0 : 360);
+  }
+  $$('dialog.sheet').forEach(d => {
+    d.addEventListener('cancel', e => { e.preventDefault(); closeDlg(d); });
+    d.addEventListener('click', e => { if (e.target === d) closeDlg(d); });
+  });
+  document.addEventListener('click', e => {
+    const c = e.target.closest('.js-close');
+    if (c) closeDlg(c.closest('dialog'));
+  });
+
+  /* ---------- 헤더: 메가 메뉴·언어 ---------- */
+  const mega = $('.has-mega');
+  const megaBtn = mega && $('.gnb-link', mega);
+  function setMega(on) { if (!mega) return; mega.classList.toggle('is-open', on); megaBtn.setAttribute('aria-expanded', on); }
+  if (mega) {
+    let tm;
+    mega.addEventListener('mouseenter', () => { clearTimeout(tm); setMega(true); });
+    mega.addEventListener('mouseleave', () => { tm = setTimeout(() => setMega(false), 160); });
+    megaBtn.addEventListener('click', () => setMega(!mega.classList.contains('is-open')));
+  }
+  const langBtn = $('.lang-btn'), langPop = $('#langPop');
+  langBtn.addEventListener('click', e => { e.stopPropagation(); const on = langPop.hidden; langPop.hidden = !on; langBtn.setAttribute('aria-expanded', on); });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.lang')) { langPop.hidden = true; langBtn.setAttribute('aria-expanded', 'false'); }
+    if (mega && !e.target.closest('.has-mega')) setMega(false);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { langPop.hidden = true; setMega(false); } });
+  $$('[data-lang-link], .ftr-langs a, .m-langs a').forEach(a => a.addEventListener('click', () => store.set('vics.lang', a.getAttribute('hreflang'))));
+
+  // 메뉴 드로어
+  $$('.js-menu-open').forEach(b => b.addEventListener('click', () => openDlg($('#dlgMenu'))));
+  $$('.js-close-nav').forEach(a => a.addEventListener('click', () => closeDlg($('#dlgMenu'))));
+
+  /* ---------- 히어로: 영상 선택 + 스크롤 시퀀스 ---------- */
+  const hero = $('.hero'), video = $('#heroVideo'), media = $('#heroMedia');
+  const vidToggle = $('#vidToggle');
+  let userPaused = REDUCE;
+  let vMode = '';
+  function pickVideo() {
+    const portrait = innerWidth < 821 && innerHeight > innerWidth;
+    const conn = navigator.connection || {};
+    const slow = conn.saveData || /(^|-)2g|3g/.test(conn.effectiveType || '');
+    const big = Math.max(screen.width, screen.height) * (devicePixelRatio || 1) >= 2600 && innerWidth >= 1280 && !slow;
+    const mode = portrait ? 'portrait' : big ? '4k' : 'hd';
+    if (mode === vMode) return;
+    const t = video.currentTime || 0;
+    vMode = mode;
+    video.poster = portrait ? video.dataset.posterPortrait : video.poster;
+    const src = video.dataset['src' + (mode === '4k' ? '4k' : mode === 'hd' ? 'Hd' : 'Portrait')];
+    video.innerHTML = `<source src="${src}" type="video/mp4">`;
+    video.load();
+    if (t) video.currentTime = t;
+    if (!userPaused) video.play().catch(() => { });
+  }
+  function setVidBtn() {
+    const paused = video.paused;
+    vidToggle.innerHTML = icon(paused ? 'i-play' : 'i-pause');
+    vidToggle.setAttribute('aria-label', paused ? vidToggle.dataset.labelPlay : vidToggle.dataset.labelPause);
+  }
+  if (video) {
+    if (REDUCE) { video.removeAttribute('autoplay'); video.pause(); }
+    pickVideo();
+    let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(pickVideo, 300); });
+    video.addEventListener('play', setVidBtn); video.addEventListener('pause', setVidBtn);
+    vidToggle.addEventListener('click', () => { if (video.paused) { userPaused = false; video.play().catch(() => { }); } else { userPaused = true; video.pause(); } });
+    new IntersectionObserver(([en]) => { if (en.isIntersecting) { if (!userPaused) video.play().catch(() => { }); } else video.pause(); }, { threshold: 0.05 }).observe(media);
+    setVidBtn();
+  }
+  const hEls = {
+    eyebrow: $('.hero-eyebrow'), lines: $$('.hero-h1 .ln > span'), lead: $('.hero-lead'), cta: $('.hero-cta'),
+    stats: $$('.hero-stats .stat'), scrim: $('.hero-scrim'), cue: $('.hero-cue'), bar: $('#heroProg')
+  };
+  let statsCounted = false;
+  function heroFrame() {
+    if (!hero || REDUCE) return;
+    const r = hero.getBoundingClientRect(), vh = innerHeight;
+    const p = clamp(-r.top / Math.max(1, r.height - vh));
+    const k = ease(prog(p, 0.05, 0.34));
+    const narrow = innerWidth < 821;
+    media.style.clipPath = `inset(${(k * (narrow ? 1.4 : 2.4)).toFixed(3)}vh ${(k * (narrow ? 3 : 2.4)).toFixed(3)}vw round ${(k * (narrow ? 18 : 28)).toFixed(2)}px)`;
+    hEls.scrim.style.opacity = (k * 0.96).toFixed(3);
+    video.style.filter = k > 0.001 ? `blur(${(k * 10).toFixed(2)}px) brightness(${(1 - k * 0.3).toFixed(3)})` : '';
+    video.style.transform = `scale(${(1 + k * 0.06).toFixed(4)})`;
+    const set = (el, a, b, dist = 18) => { const q = ease(prog(p, a, b)); el.style.opacity = q.toFixed(3); el.style.transform = `translateY(${((1 - q) * dist).toFixed(2)}px)`; };
+    set(hEls.eyebrow, 0.08, 0.2);
+    hEls.lines.forEach((ln, i) => { const q = ease(prog(p, 0.11 + i * 0.07, 0.3 + i * 0.07)); ln.style.transform = `translateY(${((1 - q) * 110).toFixed(2)}%)`; });
+    set(hEls.lead, 0.28, 0.44); set(hEls.cta, 0.34, 0.5);
+    hEls.stats.forEach((s, i) => set(s, 0.46 + i * 0.05, 0.6 + i * 0.05, 40));
+    if (!statsCounted && p > 0.5) { statsCounted = true; hEls.stats.forEach(s => countUp($('b', s))); }
+    hEls.cue.style.opacity = (1 - prog(p, 0, 0.05)).toFixed(3);
+    hEls.bar.style.transform = `scaleX(${p.toFixed(4)})`;
+  }
+
+  /* ---------- 스크롤 공통 ---------- */
+  const hdr = $('#hdr'), toTop = $('#toTop'), finderBg = $('.finder-bg');
+  let ticking = false;
+  function onScroll() {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const y = scrollY;
+      document.body.classList.toggle('is-top', y < 10);
+      toTop.classList.toggle('is-on', y > innerHeight * 2.2);
+      heroFrame(); seqFrame();
+      if (finderBg) { const r = finderBg.parentElement.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) finderBg.style.setProperty('--py', ((r.top - innerHeight / 2) * -0.12).toFixed(1) + 'px'); }
+    });
+  }
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: REDUCE ? 'auto' : 'smooth' }));
+
+  /* ---------- 등장 · 숫자 ---------- */
+  function countUp(el) {
+    if (!el || el.dataset.done) return; el.dataset.done = 1;
+    const to = +el.dataset.count || +el.textContent; if (REDUCE) { el.textContent = to; return; }
+    const t0 = performance.now(), dur = 1300;
+    const step = now => { const k = ease(clamp((now - t0) / dur)); el.textContent = Math.round(to * k); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  const io = new IntersectionObserver(ens => ens.forEach(en => {
+    if (!en.isIntersecting) return;
+    en.target.classList.add('is-in'); io.unobserve(en.target);
+    $$('[data-count]', en.target).forEach(countUp);
+  }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  $$('.reveal').forEach((el, i) => { el.style.setProperty('--d', ((i % 4) * 0.06) + 's'); io.observe(el); });
+  $$('.net-stats [data-count]').forEach(el => el.textContent = '0');
+
+  /* ---------- 아코디언 애니메이션 (details) ---------- */
+  $$('[data-acc] details, .net-groups details').forEach(d => {
+    const sum = $('summary', d);
+    sum.addEventListener('click', e => {
+      if (REDUCE) return;
+      e.preventDefault();
+      if (d.dataset.anim) return;
+      d.dataset.anim = 1; d.style.overflow = 'hidden';
+      const end = () => { d.style.height = ''; d.style.overflow = ''; delete d.dataset.anim; };
+      if (d.open) {
+        const a = d.offsetHeight, b = sum.offsetHeight;
+        d.animate({ height: [a + 'px', b + 'px'] }, { duration: 320, easing: 'cubic-bezier(.22,.61,.36,1)' }).onfinish = () => { d.open = false; end(); };
+      } else {
+        const b = sum.offsetHeight; d.open = true; const a = d.offsetHeight;
+        d.animate({ height: [b + 'px', a + 'px'] }, { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' }).onfinish = end;
+      }
+    });
+  });
+
+  /* ---------- 과정 탭 ---------- */
+  $$('[data-tabs]').forEach(box => {
+    const tabs = $$('[role=tab]', box), list = $('.tab-list', box), ink = $('.tab-ink', box);
+    function moveInk(tab) {
+      const horizontal = getComputedStyle(list).flexDirection === 'row';
+      if (horizontal) { ink.style.top = 'auto'; ink.style.height = '2px'; ink.style.width = tab.offsetWidth + 'px'; ink.style.left = tab.offsetLeft + 'px'; ink.style.right = 'auto'; ink.style.transform = 'none'; }
+      else { ink.style.left = ''; ink.style.right = ''; ink.style.width = ''; ink.style.top = '0'; ink.style.height = tab.offsetHeight + 'px'; ink.style.transform = `translateY(${tab.offsetTop}px)`; }
+    }
+    function select(tab, focus) {
+      tabs.forEach(t => { const on = t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $('#' + t.getAttribute('aria-controls')).hidden = !on; });
+      moveInk(tab); if (focus) tab.focus();
+      if (getComputedStyle(list).flexDirection === 'row') tab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: REDUCE ? 'auto' : 'smooth' });
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', e => {
+        const k = e.key; let j = null;
+        if (['ArrowDown', 'ArrowRight'].includes(k)) j = (i + (RTL && k === 'ArrowRight' ? -1 : 1) + tabs.length) % tabs.length;
+        if (['ArrowUp', 'ArrowLeft'].includes(k)) j = (i - (RTL && k === 'ArrowLeft' ? -1 : 1) + tabs.length) % tabs.length;
+        if (k === 'Home') j = 0; if (k === 'End') j = tabs.length - 1;
+        if (j != null) { e.preventDefault(); select(tabs[j], true); }
+      });
+    });
+    requestAnimationFrame(() => moveInk(tabs.find(t => t.getAttribute('aria-selected') === 'true') || tabs[0]));
+    addEventListener('resize', () => moveInk(tabs.find(t => t.getAttribute('aria-selected') === 'true')));
+  });
+
+  /* ---------- 프로그램 필터 ---------- */
+  const grid = $('#pgrid'), cards = $$('.pcard', grid), pempty = $('#pempty'), pcount = $('.pf-count');
+  const F = { route: new Set(), field: new Set(), country: new Set(), teach: new Set(), dur: new Set(), online: false, q: '' };
+  const qIndex = Object.fromEntries(PROGS.map(p => {
+    const t = ptxt(p.id);
+    return [p.id, [t.title, t.summary, t.who, (t.points || []).join(' '), p.inst.join(' '), countryNames(p), p.fields.map(fieldName).join(' '), T.routes.items[p.route].name].join(' ').toLowerCase()];
+  }));
+  function matches(p, f = F) {
+    const any = (set, arr) => !set.size || arr.some(v => set.has(v));
+    if (!any(f.route, [p.route])) return false;
+    if (!any(f.field, p.fields)) return false;
+    if (!any(f.country, p.countries)) return false;
+    if (!any(f.teach, p.teach)) return false;
+    if (!any(f.dur, [p.dur])) return false;
+    if (f.online && !p.online) return false;
+    if (f.q) { const words = f.q.toLowerCase().split(/\s+/).filter(Boolean); if (!words.every(w => qIndex[p.id].includes(w))) return false; }
+    return true;
+  }
+  function syncChips() {
+    $$('.pf-row').forEach(row => { const g = row.dataset.group; $$('.fchip', row).forEach(b => b.setAttribute('aria-pressed', F[g].has(b.dataset.v))); });
+    $('#pOnline').checked = F.online; $('#pq').value = F.q;
+  }
+  let skelTimer;
+  function applyFilters(withSkeleton = true) {
+    syncChips();
+    const sort = $('#psort').value;
+    const durOrder = { short: 0, mid: 1, year: 2, long: 3 };
+    const vis = cards.filter(c => matches(PBYID[c.dataset.id]));
+    const sorted = [...cards].sort((a, b) => {
+      if (sort === 'budget') return (+a.dataset.budget - +b.dataset.budget) || (+a.dataset.order - +b.dataset.order);
+      if (sort === 'dur') return (durOrder[a.dataset.dur] - durOrder[b.dataset.dur]) || (+a.dataset.order - +b.dataset.order);
+      return +a.dataset.order - +b.dataset.order;
+    });
+    const render = () => {
+      $$('.skel', grid).forEach(s => s.remove());
+      sorted.forEach(c => { grid.appendChild(c); c.hidden = !vis.includes(c); c.classList.add('is-in'); });
+      pempty.hidden = vis.length > 0;
+      pcount.textContent = fmt(pcount.dataset.tpl, { n: vis.length });
+    };
+    clearTimeout(skelTimer);
+    if (!withSkeleton || REDUCE) return render();
+    cards.forEach(c => c.hidden = true); $$('.skel', grid).forEach(s => s.remove());
+    const n = Math.min(Math.max(vis.length, 1), 6);
+    for (let i = 0; i < n; i++) { const s = document.createElement('div'); s.className = 'skel'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<i class="s-img"></i><div class="s-pad"><i class="s-l1"></i><i class="s-l2"></i><i class="s-l3"></i><i class="s-l4"></i></div>'; grid.appendChild(s); }
+    pcount.textContent = T.ui.loading + '…';
+    skelTimer = setTimeout(render, 380);
+  }
+  $$('.pf-row .fchip').forEach(b => b.addEventListener('click', () => {
+    const g = b.closest('.pf-row').dataset.group, v = b.dataset.v;
+    F[g].has(v) ? F[g].delete(v) : F[g].add(v); applyFilters();
+  }));
+  $('#pOnline').addEventListener('change', e => { F.online = e.target.checked; applyFilters(); });
+  let qT; $('#pq').addEventListener('input', e => { clearTimeout(qT); qT = setTimeout(() => { F.q = e.target.value.trim(); applyFilters(); }, 260); });
+  $('#psort').addEventListener('change', () => applyFilters());
+  function resetFilters() { Object.keys(F).forEach(k => F[k] instanceof Set ? F[k].clear() : null); F.online = false; F.q = ''; }
+  $('.js-reset').addEventListener('click', () => { resetFilters(); applyFilters(); });
+  function filterAndGo(set) {
+    resetFilters(); Object.entries(set).forEach(([g, v]) => v && F[g].add(v));
+    if (set.country) { const m = $('.pf-more'); if (m) m.open = true; }
+    applyFilters();
+    setMega(false);
+    $('#programs').scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth' });
+  }
+  $$('.js-filter').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    if (a.dataset.filterReset) { resetFilters(); applyFilters(); $('#programs').scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth' }); setMega(false); return; }
+    filterAndGo({ route: a.dataset.filterRoute, field: a.dataset.filterField, country: a.dataset.filterCountry });
+  }));
+
+  /* ---------- 바로 찾기 ---------- */
+  const finder = $('#finder');
+  function finderState() { const fd = new FormData(finder); return { route: fd.get('route'), field: fd.get('field'), country: fd.get('country') }; }
+  function finderCount() {
+    const s = finderState();
+    const f = { route: new Set(s.route ? [s.route] : []), field: new Set(s.field ? [s.field] : []), country: new Set(s.country ? [s.country] : []), teach: new Set(), dur: new Set(), online: false, q: '' };
+    const n = PROGS.filter(p => matches(p, f)).length;
+    const out = $('.finder-out'); out.textContent = fmt(out.dataset.tpl, { n });
+  }
+  finder.addEventListener('change', finderCount);
+  finder.addEventListener('submit', e => { e.preventDefault(); filterAndGo(finderState()); });
+  finderCount();
+
+  /* ---------- 관심 목록 ---------- */
+  let saved = store.get('vics.saved', []).filter(id => PBYID[id]);
+  function syncSaved() {
+    $$('.js-save').forEach(b => b.setAttribute('aria-pressed', saved.includes(b.dataset.id)));
+    const c = $('[data-saved-count]'); c.textContent = saved.length; c.hidden = !saved.length;
+    store.set('vics.saved', saved);
+  }
+  function toggleSave(id, btn) {
+    const on = !saved.includes(id);
+    saved = on ? [...saved, id] : saved.filter(x => x !== id);
+    syncSaved();
+    if (btn) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
+    toast(on ? T.saved.added : T.saved.removed, { icon: 'i-heart' });
+    if ($('#dlgSaved').open) renderSaved();
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('.js-save'); if (b) toggleSave(b.dataset.id, b); });
+  function renderSaved() {
+    const box = $('#savedList');
+    box.innerHTML = saved.length ? saved.map(id => {
+      const p = PBYID[id], t = ptxt(id);
+      return `<div class="saved-item"><img src="${img(p.img)}" alt=""><div><b>${esc(t.title)}</b><span>${esc(countryNames(p))} · ${esc(t.duration)}</span></div><button class="icon-btn heart js-save" data-id="${id}" aria-pressed="true" aria-label="${esc(T.programs.save)}">${icon('i-heart')}</button></div>`;
+    }).join('') : `<p class="saved-empty">${esc(T.saved.empty)}</p>`;
+    $('.js-consult-saved').hidden = !saved.length;
+  }
+  $$('.js-saved-open').forEach(b => b.addEventListener('click', () => { renderSaved(); openDlg($('#dlgSaved')); }));
+  $('.js-consult-saved').addEventListener('click', () => { closeDlg($('#dlgSaved')); openConsult({ saved: true }); });
+  $('#savedList').addEventListener('click', e => { const it = e.target.closest('.saved-item'); if (it && !e.target.closest('.js-save')) { const id = $('.js-save', it).dataset.id; openProgram(id); } });
+  syncSaved();
+
+  /* ---------- 비교 ---------- */
+  let cmp = [];
+  const cmpBar = $('#cmpBar');
+  function syncCmp() {
+    $$('.js-compare').forEach(c => c.checked = cmp.includes(c.value));
+    cmpBar.hidden = !cmp.length;
+    $('#cmpText').textContent = fmt($('#cmpText').dataset.tpl, { n: cmp.length });
+  }
+  document.addEventListener('change', e => {
+    const c = e.target.closest('.js-compare'); if (!c) return;
+    if (c.checked) { if (cmp.length >= 3) { c.checked = false; toast(T.programs.compareMax, { icon: 'i-info' }); return; } cmp.push(c.value); }
+    else cmp = cmp.filter(x => x !== c.value);
+    syncCmp();
+  });
+  $('.js-cmp-clear').addEventListener('click', () => { cmp = []; syncCmp(); });
+  $('.js-cmp-open').addEventListener('click', () => {
+    const rows = [
+      [T.programs.filterRoute, p => T.routes.items[p.route].name],
+      [T.programs.filterField, p => p.fields.map(fieldName).join(', ')],
+      [T.programs.countries, p => countryNames(p)],
+      [T.programs.teach, p => p.teach.map(l => T.teachLangs[l]).join(', ')],
+      [T.programs.duration, p => ptxt(p.id).duration],
+      [T.programs.budget, p => T.budgets[p.budget]],
+      [T.programs.english, p => p.eng === '-' ? T.programs.englishNone : p.eng + '+'],
+      [T.programs.levels, p => p.levels.map(l => T.levels[l]).join(', ')],
+      [T.programs.who, p => ptxt(p.id).who],
+      [T.programs.online, p => p.online ? '✓' : '—'],
+      [T.programs.institutions, p => p.inst.join(', ') || T.programs.institutionsNone]
+    ];
+    const ps = cmp.map(id => PBYID[id]);
+    $('#compareSheet').innerHTML = `<header class="sheet-h"><h2 id="dlgCompareT">${esc(T.programs.compareOpen)}</h2><button class="icon-btn js-close" aria-label="${esc(T.ui.close)}">${icon('i-close')}</button></header>
+      <div class="cmp-wrap"><table class="cmp-table"><thead><tr><th></th>${ps.map(p => `<th scope="col">${esc(ptxt(p.id).title)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(([k, f]) => `<tr><th scope="row">${esc(k)}</th>${ps.map(p => `<td>${esc(f(p))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    openDlg($('#dlgCompare'));
+  });
+
+  /* ---------- 프로그램 상세 모달 ---------- */
+  function openProgram(id) {
+    const p = PBYID[id], t = ptxt(id); if (!p) return;
+    const st = T.programs.status[p.status];
+    $('#programSheet').innerHTML = `
+      <div class="pm-hero"><img src="${img(p.img)}" alt=""><button class="icon-btn pm-close js-close" aria-label="${esc(T.ui.close)}">${icon('i-close')}</button>
+        <div class="pm-t"><p class="pcard-geo">${esc(T.routes.items[p.route].name)} · ${esc(countryNames(p))}</p><h2 id="dlgProgramT">${esc(t.title)}</h2></div></div>
+      <div class="pm-body">
+        <p class="pm-sum">${esc(t.summary)}</p>
+        <ul class="pm-points">${t.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        <dl class="pm-grid">
+          <div class="pm-cell"><dt>${esc(T.programs.who)}</dt><dd>${esc(t.who)}</dd></div>
+          <div class="pm-cell"><dt>${esc(T.programs.duration)}</dt><dd>${esc(t.duration)}</dd></div>
+          <div class="pm-cell"><dt>${esc(T.programs.budget)}</dt><dd>${esc(T.budgets[p.budget])}</dd></div>
+          <div class="pm-cell"><dt>${esc(T.programs.teach)}</dt><dd>${esc(p.teach.map(l => T.teachLangs[l]).join(', '))}</dd></div>
+          <div class="pm-cell"><dt>${esc(T.programs.english)}</dt><dd>${esc(p.eng === '-' ? T.programs.englishNone : p.eng + '+')}</dd></div>
+          <div class="pm-cell"><dt>${esc(T.programs.levels)}</dt><dd>${esc(p.levels.map(l => T.levels[l]).join(', '))}</dd></div>
+        </dl>
+        <div><p class="pm-h">${esc(T.programs.institutions)}</p>${p.inst.length ? `<ul class="pm-inst">${p.inst.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : `<p class="pm-note">${esc(T.programs.institutionsNone)}</p>`}</div>
+        <p class="pm-note">${icon('i-info')}<span>${esc(T.programs.budgetNote)}${st ? ' · ' + esc(st) : ''}</span></p>
+      </div>
+      <div class="pm-act"><button class="btn btn-gold btn-lg js-consult-prog" data-id="${id}">${esc(T.programs.consult)}${icon('i-arrow')}</button><button class="icon-btn heart js-save" data-id="${id}" aria-pressed="${saved.includes(id)}" aria-label="${esc(T.programs.save)}">${icon('i-heart')}</button></div>`;
+    openDlg($('#dlgProgram'));
+    if (history.replaceState) history.replaceState(null, '', '#p-' + id);
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.js-detail'); if (b) { openProgram(b.dataset.id); return; }
+    const c = e.target.closest('.js-consult-prog'); if (c) { closeDlg($('#dlgProgram')); openConsult({ program: c.dataset.id }); }
+  });
+  $('#dlgProgram').addEventListener('close', () => { if (location.hash.startsWith('#p-') && history.replaceState) history.replaceState(null, '', location.pathname + location.search); });
+
+  /* ---------- 전공 드로어 ---------- */
+  function openField(fid) {
+    const f = T.fields.items[fid];
+    const rel = PROGS.filter(p => p.fields.includes(fid));
+    $('#fieldSheet').innerHTML = `
+      <div class="fd-hero"><img src="${img('fields/' + fid + '.webp')}" alt=""><button class="icon-btn pm-close js-close" aria-label="${esc(T.ui.close)}">${icon('i-close')}</button><div class="fd-t"><p>${esc(f.en)}</p><h2 id="dlgFieldT">${esc(f.name)}</h2></div></div>
+      <div class="fd-body">
+        <p class="pm-sum">${esc(f.desc)}</p>
+        <div><p class="pm-h">${esc(T.fields.checklist)}</p><ul class="pm-points">${f.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+        <div><p class="pm-h">${esc(T.fields.related)} · ${rel.length}</p><div class="fd-rel">${rel.map(p => `<button class="js-detail" data-id="${p.id}"><b>${esc(ptxt(p.id).title)}</b><span>${esc(T.routes.items[p.route].name)} · ${esc(countryNames(p))}</span>${icon('i-arrow')}</button>`).join('')}</div></div>
+        <button class="btn btn-ink btn-block js-field-filter" data-field="${fid}">${esc(T.routes.view.replace(/^.*?$/, T.programs.title))} — ${esc(f.name)}</button>
+      </div>`;
+    openDlg($('#dlgField'));
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.js-field-open'); if (b) openField(b.dataset.field);
+    const ff = e.target.closest('.js-field-filter'); if (ff) { closeDlg($('#dlgField')); filterAndGo({ field: ff.dataset.field }); }
+  });
+
+  /* ---------- 진행 방식: 캔버스 이미지 시퀀스 ---------- */
+  const seq = $('#process'), canvas = $('#seqCanvas');
+  const steps = $$('.seq-step'), seqBar = $('#seqBar');
+  const frames = []; let framesLoading = false, lastDrawn = -1;
+  const NF = canvas ? +canvas.dataset.frames : 0;
+  function loadFrames() {
+    if (framesLoading || !canvas) return; framesLoading = true;
+    const order = []; for (let s = 16; s >= 1; s = s / 2 | 0) { for (let i = 0; i < NF; i += s) if (!order.includes(i)) order.push(i); if (s === 1) break; }
+    order.forEach(i => { const im = new Image(); im.decoding = 'async'; im.src = canvas.dataset.src.replace('{n}', String(i + 1).padStart(3, '0')); im.onload = () => { frames[i] = im; if (lastDrawn === -1 || Math.abs(i - curFrame) < 3) drawFrame(curFrame, true); }; });
+  }
+  let curFrame = 0;
+  function sizeCanvas() { if (!canvas) return; const dpr = Math.min(devicePixelRatio || 1, 2); canvas.width = canvas.clientWidth * dpr; canvas.height = canvas.clientHeight * dpr; lastDrawn = -1; drawFrame(curFrame, true); }
+  function drawFrame(i, force) {
+    if (!canvas) return;
+    let j = i; while (j >= 0 && !frames[j]) j--; if (j < 0) { j = i; while (j < NF && !frames[j]) j++; }
+    const im = frames[j]; if (!im || (!force && j === lastDrawn)) return;
+    const ctx = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
+    const s = Math.max(W / im.naturalWidth, H / im.naturalHeight);
+    const w = im.naturalWidth * s, h = im.naturalHeight * s;
+    ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); lastDrawn = j;
+  }
+  function seqFrame() {
+    if (!seq) return;
+    const r = seq.getBoundingClientRect();
+    if (r.top < innerHeight * 2 && r.bottom > -innerHeight) loadFrames();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    const p = clamp(-r.top / Math.max(1, r.height - innerHeight));
+    curFrame = Math.round(p * (NF - 1)); drawFrame(curFrame);
+    const si = Math.min(steps.length - 1, Math.floor(p * steps.length * 0.999));
+    steps.forEach((s, i) => s.classList.toggle('is-on', i === si));
+    seqBar.style.transform = `scaleX(${p.toFixed(4)})`;
+  }
+  if (canvas) { addEventListener('resize', sizeCanvas); sizeCanvas(); }
+
+  /* ---------- 진단 (라벨 매칭 추천) ---------- */
+  const DQ = T.diag.q, DSTEPS = ['level', 'fields', 'goals', 'dur', 'region', 'eng', 'budget', 'mbti'];
+  const MULTI = { fields: 3, goals: 2, region: 5 };
+  let ds, dStep = 0;
+  function newState() { return { level: null, fields: [], goals: [], dur: null, region: [], eng: null, budget: null, mbti: { EI: null, SN: null, TF: null, JP: null }, unknown: false, city: null, style: null, team: null }; }
+  const dlgDiag = $('#dlgDiag'), dSheet = $('#diagSheet');
+  function openDiag(resume) {
+    const last = store.get('vics.diag', null);
+    if (resume && last) { ds = last.state; renderResult(); }
+    else { ds = newState(); dStep = 0; renderStep(); }
+    openDlg(dlgDiag);
+  }
+  $$('.js-diag-open').forEach(b => b.addEventListener('click', e => { e.preventDefault(); openDiag(false); }));
+  const resumeBtn = $('.js-diag-resume');
+  if (store.get('vics.diag', null)) resumeBtn.hidden = false;
+  resumeBtn.addEventListener('click', () => openDiag(true));
+
+  function stepValid(k) {
+    if (k === 'fields' || k === 'goals' || k === 'region') return ds[k].length > 0;
+    if (k === 'mbti') return true;
+    return ds[k] != null;
+  }
+  function renderStep() {
+    const k = DSTEPS[dStep], q = DQ[k], n = DSTEPS.length;
+    let body = `<p class="dg-q" id="dlgDiagT">${esc(q.t)}</p>${q.h ? `<p class="dg-h">${esc(q.h)}</p>` : ''}`;
+    if (k === 'mbti') {
+      const ax = q.axes;
+      body += `<div class="dg-axes">${Object.keys(ax).map(a => `<div class="seg" role="group" aria-label="${a}">${ax[a].map((lab, i) => { const v = a[i]; return `<button type="button" data-axis="${a}" data-v="${v}" aria-pressed="${ds.mbti[a] === v}">${esc(lab)}</button>`; }).join('')}</div>`).join('')}</div>
+        <button type="button" class="dg-unknown" aria-pressed="${ds.unknown}">${esc(q.unknown)}</button>
+        <p class="dg-sub">${esc(q.prefs)}</p>
+        <div class="dg-axes">${['city', 'style', 'team'].map(p => `<div class="seg" role="group">${q[p].map((lab, i) => `<button type="button" data-pref="${p}" data-v="${i}" aria-pressed="${ds[p] === i}">${esc(lab)}</button>`).join('')}</div>`).join('')}</div>`;
+    } else {
+      const multi = MULTI[k];
+      body += `<div class="dg-opts">${Object.entries(q.o).map(([v, lab]) => {
+        const on = multi ? ds[k].includes(v) : ds[k] === v;
+        return `<button type="button" class="dg-opt" data-v="${v}" aria-pressed="${on}">${esc(lab)}<span class="tick">${icon('i-check')}</span></button>`;
+      }).join('')}</div>`;
+    }
+    dSheet.innerHTML = `<div class="dg">
+      <div class="dg-top"><span class="dg-step">${fmt(T.diag.step, { i: dStep + 1, n })}</span><span class="dg-prog"><i style="width:${(dStep / n) * 100}%"></i></span><button class="icon-btn js-close" aria-label="${esc(T.ui.close)}">${icon('i-close')}</button></div>
+      <div class="dg-body">${body}</div>
+      <div class="dg-foot">${dStep ? `<button class="btn-text dg-prev">${esc(T.diag.prev)}</button>` : ''}<span class="spacer"></span>
+        ${k === 'mbti' ? `<button class="btn btn-gold dg-next">${esc(T.diag.finish)}${icon('i-arrow')}</button>` : `<button class="btn btn-gold dg-next"${stepValid(k) ? '' : ' disabled'}>${esc(T.diag.next)}${icon('i-arrow')}</button>`}</div></div>`;
+    requestAnimationFrame(() => { const w = $('.dg-prog i', dSheet); if (w) w.style.width = ((dStep + .5) / n) * 100 + '%'; });
+    const first = $('.dg-opt, .seg button', dSheet); if (first) first.focus({ preventScroll: true });
+  }
+  dSheet.addEventListener('click', e => {
+    const k = DSTEPS[dStep];
+    const opt = e.target.closest('.dg-opt');
+    if (opt) {
+      const v = opt.dataset.v, multi = MULTI[k];
+      if (multi) {
+        let arr = ds[k];
+        if (k === 'region' && v === 'any') arr = arr.includes('any') ? [] : ['any'];
+        else if (k === 'fields' && v === 'general') arr = arr.includes('general') ? [] : ['general'];
+        else { arr = arr.filter(x => x !== 'any' && x !== 'general'); arr = arr.includes(v) ? arr.filter(x => x !== v) : (arr.length < multi ? [...arr, v] : arr); if (arr.length === multi && !ds[k].includes(v) && ds[k].length === multi) toast(fmt(T.diag.pickMax, { n: multi }), { icon: 'i-info' }); }
+        ds[k] = arr; renderStep();
+      } else {
+        ds[k] = v; renderStep();
+        setTimeout(() => { if (DSTEPS[dStep] === k) { dStep++; renderStep(); } }, REDUCE ? 0 : 260);
+      }
+      return;
+    }
+    const ax = e.target.closest('[data-axis]');
+    if (ax) { const a = ax.dataset.axis; ds.mbti[a] = ds.mbti[a] === ax.dataset.v ? null : ax.dataset.v; ds.unknown = false; renderStep(); return; }
+    const pf = e.target.closest('[data-pref]');
+    if (pf) { const p = pf.dataset.pref, v = +pf.dataset.v; ds[p] = ds[p] === v ? null : v; renderStep(); return; }
+    if (e.target.closest('.dg-unknown')) { ds.unknown = !ds.unknown; if (ds.unknown) ds.mbti = { EI: null, SN: null, TF: null, JP: null }; renderStep(); return; }
+    if (e.target.closest('.dg-prev')) { dStep = Math.max(0, dStep - 1); renderStep(); return; }
+    if (e.target.closest('.dg-next')) { if (dStep < DSTEPS.length - 1) { dStep++; renderStep(); } else runDiag(); return; }
+    if (e.target.closest('.dg-retry')) { ds = newState(); dStep = 0; renderStep(); return; }
+    if (e.target.closest('.dg-save')) { saveDiag(); toast(T.ui.savedResult); return; }
+    if (e.target.closest('.dg-copy')) { copyText(diagSummary()); return; }
+    if (e.target.closest('.dg-consult')) { closeDlg(dlgDiag); openConsult({ diag: true }); return; }
+    const pd = e.target.closest('.dg-detail'); if (pd) { openProgram(pd.dataset.id); }
+  });
+
+  const CEFR = ['A1', 'A2', 'B1', 'B2', 'C1'];
+  const DUR = ['short', 'mid', 'year', 'long'];
+  function userTraits(s) {
+    const t = new Set();
+    Object.values(s.mbti || {}).forEach(v => v && t.add(v));
+    if (s.city === 0) t.add('E'); if (s.city === 1) t.add('I');
+    if (s.style === 0) t.add('S'); if (s.style === 1) t.add('N');
+    if (s.team === 0) t.add('E'); if (s.team === 1) t.add('I');
+    return t;
+  }
+  function scoreProgram(p, s) {
+    const R = T.diag.reasons, G = T.diag.gaps; let sc = 0; const why = [], gaps = [];
+    const uf = s.fields.filter(f => f !== 'general');
+    if (!uf.length) sc += 15;
+    else { const hit = p.fields.filter(f => uf.includes(f)); if (hit.length) { sc += 30; why.push(fmt(R.field, { v: hit.map(fieldName).join(', ') })); } else if (p.fields.includes('general')) sc += 6; }
+    if (!s.goals.length) sc += 10;
+    else { const gh = p.goals.filter(g => s.goals.includes(g)); if (gh.length) { sc += 20; why.push(fmt(R.goal, { v: gh.map(g => T.goals[g]).join(', ') })); } else sc += 4; }
+    if (!s.dur) sc += 5; else { const dd = Math.abs(DUR.indexOf(p.dur) - DUR.indexOf(s.dur)); sc += dd === 0 ? 10 : dd === 1 ? 5 : 0; if (dd === 0) why.push(R.dur); }
+    const regs = s.region.filter(r => r !== 'any');
+    if (!regs.length) sc += 10;
+    else { const cs = new Set(regs.flatMap(r => D.regions[r] || [])); const hitR = regs.filter(r => (D.regions[r] || []).some(c => p.countries.includes(c))); if (p.countries.some(c => cs.has(c))) { sc += 10; why.push(fmt(R.region, { v: hitR.map(r => DQ.region.o[r]).join(', ') })); } else sc += 2; }
+    if (!s.budget || s.budget === '0') sc += 7;
+    else { const diff = p.budget - +s.budget; if (diff <= 0) { sc += 10; why.push(R.budget); } else if (diff === 1) { sc += 4; gaps.push(G.budget); } else gaps.push(G.budget); }
+    if (p.eng === '-') sc += 10;
+    else if (!s.eng || s.eng === 'unknown') sc += 6;
+    else { const diff = CEFR.indexOf(p.eng) - CEFR.indexOf(s.eng); if (diff <= 0) { sc += 10; why.push(R.eng); } else { sc += diff === 1 ? 5 : 1; gaps.push(fmt(G.eng, { from: s.eng, to: p.eng })); } }
+    const ut = userTraits(s);
+    if (!ut.size) sc += 6;
+    else { const m = p.traits.filter(x => ut.has(x)); sc += Math.max(2, Math.round(10 * m.length / 3)); if (m.length >= 2) why.push(fmt(R.trait, { v: m.map(x => T.diag.traitNames[x]).join(' · ') })); }
+    if (p.online && ['hs', 'hs3', 'ged', 'uni'].includes(s.level)) why.push(R.online);
+    let total = sc;
+    if (s.level && !p.levels.includes(s.level)) { total *= 0.35; gaps.unshift(G.level); } else if (s.level) why.splice(1, 0, R.level);
+    if (p.status === 'planning') { total -= 4; gaps.push(G.planning); }
+    return { id: p.id, score: Math.round(clamp(total, 0, 99)), why, gaps };
+  }
+  function rank(s) { return PROGS.map(p => scoreProgram(p, s)).sort((a, b) => b.score - a.score); }
+  function profileTags(s) {
+    const tags = [];
+    if (s.level) tags.push(T.levels[s.level]);
+    s.fields.forEach(f => tags.push(fieldName(f)));
+    s.goals.forEach(g => tags.push(T.goals[g]));
+    if (s.dur) tags.push(T.durs[s.dur]);
+    s.region.forEach(r => tags.push(DQ.region.o[r].split(' (')[0]));
+    if (s.eng && s.eng !== 'unknown') tags.push(s.eng);
+    if (s.budget && s.budget !== '0') tags.push(T.budgets[s.budget]);
+    const m = s.mbti || {}; const mb = ['EI', 'SN', 'TF', 'JP'].map(a => m[a] || '·').join('');
+    const traits = mb.replace(/·/g, '').length ? [mb] : [];
+    return { tags, traits: traits.concat([...userTraits(s)].filter(x => !mb.includes(x)).map(x => T.diag.traitNames[x])) };
+  }
+  function runDiag() {
+    dSheet.innerHTML = `<div class="dg"><div class="dg-top"><span class="dg-step">${esc(T.diag.analyzing)}…</span><span class="dg-prog"><i style="width:100%"></i></span><button class="icon-btn js-close" aria-label="${esc(T.ui.close)}">${icon('i-close')}</button></div>
+      <div class="dg-body"><div class="dg-load">${[0, 1, 2].map(() => '<div class="skel"><i class="s-l1" style="height:12px;width:30%"></i><i class="s-l2" style="height:18px;width:80%"></i><i class="s-l3" style="height:6px;width:100%"></i><i class="s-l4" style="height:10px;width:60%"></i></div>').join('')}</div></div></div>`;
+    setTimeout(() => { saveDiag(); renderResult(); resumeBtn.hidden = false; }, REDUCE ? 0 : 950);
+  }
+  function saveDiag() { const top = rank(ds).slice(0, 3).map(r => ({ id: r.id, score: r.score })); store.set('vics.diag', { state: ds, top, at: new Date().toISOString() }); }
+  function renderResult() {
+    const ranked = rank(ds), top = ranked.slice(0, 3), RS = T.diag.result;
+    const { tags, traits } = profileTags(ds);
+    const engGap = top[0] && top[0].gaps.some(g => g.includes('→'));
+    let path = '';
+    if (engGap) {
+      const lang = ranked.find(r => PBYID[r.id].route === 'language');
+      if (lang) path = `<p class="dg-sec">${esc(RS.path)}</p><ul class="dg-why" style="margin-top:10px"><li>${esc(ptxt(lang.id).title)}</li><li>→</li><li>${esc(ptxt(top[0].id).title)}</li></ul>`;
+    }
+    dSheet.innerHTML = `<div class="dg">
+      <div class="dg-top"><span class="dg-step">${esc(RS.title)}</span><span class="dg-prog"><i style="width:100%"></i></span><button class="icon-btn js-close" aria-label="${esc(T.ui.close)}">${icon('i-close')}</button></div>
+      <div class="dg-body">
+        <p class="dg-q" id="dlgDiagT">${esc(RS.profile)}</p>
+        <ul class="dg-res-tags">${tags.map(x => `<li>#${esc(x)}</li>`).join('')}${traits.map(x => `<li class="t">#${esc(x)}</li>`).join('')}</ul>
+        <p class="dg-sec">${esc(RS.top)}</p>
+        ${top[0] && top[0].score < 55 ? `<p class="dg-h">${esc(RS.none)}</p>` : ''}
+        ${top.map((r, i) => {
+          const t = ptxt(r.id), p = PBYID[r.id];
+          return `<article class="dg-card${i ? '' : ' first'}" style="--d:${i * 0.12}s">
+            <div class="dg-card-h"><h4>${esc(t.title)}</h4><div class="dg-score"><b>${r.score}%</b><span>${esc(RS.match)}</span></div></div>
+            <div class="dg-meter"><i data-w="${r.score}"></i></div>
+            <p class="dg-h" style="margin:0">${esc(T.routes.items[p.route].name)} · ${esc(countryNames(p))} · ${esc(t.duration)}</p>
+            <ul class="dg-why">${r.why.slice(0, 5).map(x => `<li>${esc(x)}</li>`).join('')}${r.gaps.slice(0, 2).map(x => `<li class="gap">${esc(x)}</li>`).join('')}</ul>
+            <button class="btn-text dg-detail" data-id="${r.id}">${esc(T.programs.details)}${icon('i-arrow')}</button>
+          </article>`;
+        }).join('')}
+        ${path}
+        <p class="dg-disc">${esc(RS.disclaimer)}</p>
+      </div>
+      <div class="dg-foot"><button class="btn-text dg-retry">${esc(RS.retry)}</button><button class="btn-text dg-copy">${icon('i-copy')}${esc(RS.copy)}</button><span class="spacer"></span><button class="btn btn-gold dg-consult">${esc(RS.consult)}${icon('i-arrow')}</button></div>
+    </div>`;
+    requestAnimationFrame(() => requestAnimationFrame(() => $$('.dg-meter i', dSheet).forEach(i => i.style.width = i.dataset.w + '%')));
+  }
+  function diagSummary() {
+    const last = store.get('vics.diag', null); if (!last) return '';
+    const { tags, traits } = profileTags(last.state);
+    return `[VICS ${T.diag.result.title}]\n${T.diag.result.profile}: ${tags.concat(traits).map(x => '#' + x).join(' ')}\n` +
+      last.top.map((r, i) => `${i + 1}. ${ptxt(r.id).title} — ${r.score}%`).join('\n');
+  }
+  function copyText(s) {
+    const done = () => toast(T.ui.copied, { icon: 'i-copy' });
+    if (navigator.clipboard && isSecureContext) navigator.clipboard.writeText(s).then(done, () => fallback());
+    else fallback();
+    function fallback() { const ta = document.createElement('textarea'); ta.value = s; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch { } ta.remove(); }
+  }
+
+  /* ---------- 상담 드로어 ---------- */
+  const cForm = $('#consultForm'), cCtx = $('#cfCtx'), dlgConsult = $('#dlgConsult');
+  let cContext = {};
+  function openConsult(ctx = {}) {
+    cContext = ctx;
+    const lines = [];
+    if (ctx.program) lines.push('• ' + ptxt(ctx.program).title);
+    if (ctx.saved && saved.length) saved.forEach(id => lines.push('• ' + ptxt(id).title));
+    const ds0 = store.get('vics.diag', null);
+    if (ds0) { lines.push(diagSummary().split('\n').slice(1).join('\n')); const s = ds0.state; if (s.level && !cForm.level.value) cForm.level.value = s.level; const f = (s.fields || [])[0]; if (f && !cForm.field.value) cForm.field.value = f; }
+    cCtx.hidden = !lines.length; cCtx.textContent = lines.join('\n'); cCtx.style.whiteSpace = 'pre-line';
+    $('#cfAttach').closest('.check').hidden = !lines.length;
+    openDlg(dlgConsult);
+    setTimeout(() => cForm.name.focus({ preventScroll: true }), 80);
+  }
+  $$('.js-consult-open').forEach(b => b.addEventListener('click', e => { e.preventDefault(); closeDlg($('#dlgMenu')); openConsult({}); }));
+  function fieldErr(input, msg) {
+    const row = input.closest('.f-row') || input.closest('.check');
+    row.classList.toggle('is-err', !!msg);
+    let er = $('.f-err', row);
+    if (msg && !er) { er = document.createElement('p'); er.className = 'f-err'; row.appendChild(er); }
+    if (er) { er.textContent = msg || ''; if (!msg) er.remove(); }
+    input.setAttribute('aria-invalid', !!msg);
+  }
+  function validate() {
+    const C = T.consult; let ok = true, first = null;
+    const chk = (el, msg) => { fieldErr(el, msg); if (msg) { ok = false; first = first || el; } };
+    chk(cForm.name, cForm.name.value.trim() ? '' : C.required);
+    const ph = cForm.phone.value.trim();
+    chk(cForm.phone, !ph ? C.required : (/^[+\d][\d\s()-]{6,}$/.test(ph) ? '' : C.invalidPhone));
+    const em = cForm.email.value.trim();
+    chk(cForm.email, !em || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) ? '' : C.invalidEmail);
+    chk(cForm.consent, cForm.consent.checked ? '' : C.needConsent);
+    if (first) first.focus();
+    return ok;
+  }
+  ['name', 'phone', 'email'].forEach(n => cForm[n].addEventListener('blur', () => { if (cForm[n].getAttribute('aria-invalid') === 'true') validate(); }));
+  cForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!validate()) return;
+    const btn = $('button[type=submit]', cForm); const label = btn.textContent;
+    btn.disabled = true; btn.textContent = T.consult.sending + '…';
+    const fd = new FormData(cForm);
+    const payload = {
+      name: fd.get('name'), guardian: fd.get('guardian'), phone: fd.get('phone'), email: fd.get('email'), level: fd.get('level'), field: fd.get('field'), message: fd.get('message'),
+      lang: D.lang, page: location.href, program: cContext.program || null, saved: cContext.saved ? saved : [],
+      diag: fd.get('attach') ? (store.get('vics.diag', null) || null) : null, consent: true, at: new Date().toISOString()
+    };
+    const ep = (D.config || {}).inquiryEndpoint;
+    try {
+      if (ep) {
+        const r = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+        if (!r.ok) throw new Error(r.status);
+        toast(T.consult.done, { ms: 4200 });
+      } else {
+        const list = store.get('vics.inquiries', []); list.push(payload); store.set('vics.inquiries', list);
+        toast(T.consult.done); setTimeout(() => toast(T.consult.demo, { icon: 'i-info', ms: 5200 }), 500);
+      }
+      cForm.reset(); closeDlg(dlgConsult);
+    } catch { toast(T.consult.fail, { icon: 'i-info', ms: 5000 }); }
+    finally { btn.disabled = false; btn.textContent = label; }
+  });
+
+  /* ---------- 검색 팔레트 (Ctrl/⌘ K, /) ---------- */
+  const dlgSearch = $('#dlgSearch'), palQ = $('#palQ'), palRes = $('#palRes');
+  const IDX = [
+    ...PROGS.map(p => ({ type: 'programs', id: p.id, title: ptxt(p.id).title, sub: T.routes.items[p.route].name + ' · ' + countryNames(p), hay: qIndex[p.id] })),
+    ...D.fields.map(f => { const x = T.fields.items[f.id]; return { type: 'fields', id: f.id, title: x.name, sub: x.en, hay: (x.name + ' ' + x.en + ' ' + x.desc).toLowerCase() }; }),
+    ...T.faq.items.map((q, i) => ({ type: 'faq', id: i + 1, title: q.q, sub: q.a.slice(0, 70) + '…', hay: (q.q + ' ' + q.a).toLowerCase() }))
+  ];
+  let palSel = 0, palItems = [];
+  const hl = (s, q) => { if (!q) return esc(s); const i = s.toLowerCase().indexOf(q.toLowerCase()); return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + q.length)) + '</mark>' + esc(s.slice(i + q.length)); };
+  function palRender() {
+    const q = palQ.value.trim().toLowerCase();
+    const words = q.split(/\s+/).filter(Boolean);
+    palItems = (words.length ? IDX.filter(x => words.every(w => x.hay.includes(w) || x.title.toLowerCase().includes(w))) : IDX.filter(x => x.type !== 'faq').slice(0, 8)).slice(0, 14);
+    palSel = 0;
+    if (!palItems.length) { palRes.innerHTML = `<p class="pal-empty">${esc(T.search.empty)}</p>`; return; }
+    let html = '', g = '';
+    palItems.forEach((x, i) => {
+      if (x.type !== g) { g = x.type; html += `<p class="pal-g">${esc(T.search[g])}</p>`; }
+      html += `<button class="pal-item" role="option" data-i="${i}" aria-selected="${i === 0}"><b>${hl(x.title, words[0] || '')}</b><span>${esc(x.sub)}</span>${icon('i-arrow')}</button>`;
+    });
+    palRes.innerHTML = html;
+  }
+  function palGo(i) {
+    const x = palItems[i]; if (!x) return;
+    closeDlg(dlgSearch);
+    setTimeout(() => {
+      if (x.type === 'programs') openProgram(x.id);
+      else if (x.type === 'fields') openField(x.id);
+      else { const d = $('#faq-' + x.id); if (d) { d.open = true; d.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'center' }); } }
+    }, 200);
+  }
+  function openSearch() { palQ.value = ''; palRender(); openDlg(dlgSearch); setTimeout(() => palQ.focus(), 30); }
+  $$('.js-search-open').forEach(b => b.addEventListener('click', openSearch));
+  palQ.addEventListener('input', palRender);
+  palQ.addEventListener('keydown', e => {
+    const btns = $$('.pal-item', palRes);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); palSel = (palSel + (e.key === 'ArrowDown' ? 1 : -1) + btns.length) % btns.length; btns.forEach((b, i) => b.setAttribute('aria-selected', i === palSel)); btns[palSel] && btns[palSel].scrollIntoView({ block: 'nearest' }); }
+    if (e.key === 'Enter') { e.preventDefault(); palGo(palSel); }
+  });
+  palRes.addEventListener('click', e => { const b = e.target.closest('.pal-item'); if (b) palGo(+b.dataset.i); });
+  document.addEventListener('keydown', e => {
+    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
+    else if (e.key === '/' && !typing && !$$('dialog[open]').length) { e.preventDefault(); openSearch(); }
+  });
+
+  /* ---------- 기타 ---------- */
+  $$('.js-soon').forEach(a => a.addEventListener('click', e => { e.preventDefault(); toast(T.ui.soon || '…', { icon: 'i-info' }); }));
+
+  // 첫 방문 언어 제안 (자동 이동하지 않음 — 기본은 한국어)
+  if (D.lang === 'ko' && !store.get('vics.lang', null) && !store.get('vics.langAsked', null)) {
+    const pref = (navigator.languages || [navigator.language || ''])[0] || '';
+    const base = pref.toLowerCase().split('-')[0];
+    const match = D.langs.find(l => l.code === base && l.code !== 'ko');
+    if (match) {
+      store.set('vics.langAsked', 1);
+      setTimeout(() => toast(`<a href="${match.rel}" hreflang="${match.hreflang}" lang="${match.hreflang}" style="text-decoration:underline;text-underline-offset:3px">${esc(match.name)} →</a>`, { html: true, icon: 'i-globe', ms: 9000 }), 2500);
+    }
+  }
+
+  // 해시로 들어온 프로그램 열기 (#p-<id>)
+  if (location.hash.startsWith('#p-')) { const id = location.hash.slice(3); if (PBYID[id]) setTimeout(() => openProgram(id), 400); }
+
+  onScroll();
+})();

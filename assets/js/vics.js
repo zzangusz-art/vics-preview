@@ -27,10 +27,13 @@
   const fieldName = f => f === 'general' ? T.general : (T.fields.items[f] || {}).name || f;
   const countryNames = p => p.countries.map(c => T.countries[c]).join(' · ');
   const img = path => D.base + 'assets/img/' + path;
+  const imgM = path => img(path.replace(/\.webp$/, '-m.webp'));   // 800px 판 (tools/make_mobile_images.py)
+  const imgSet = path => `src="${img(path)}" srcset="${imgM(path)} 800w, ${img(path)} 1400w" sizes="(max-width: 820px) 100vw, 880px"`;
 
-  // 크로미움이면 리퀴드 글래스 굴절 필터 사용
+  const NARROW = () => innerWidth < 821;
+  // 데스크톱 크로미움이면 리퀴드 글래스 굴절 필터 사용 (모바일은 GPU 부담이 커서 제외)
   const ua = navigator.userAgent;
-  if (/Chrome\//.test(ua) && !/Firefox|CriOS|FxiOS/.test(ua) && !REDUCE) document.documentElement.classList.add('lg-svg');
+  if (/Chrome\//.test(ua) && !/Firefox|CriOS|FxiOS|Android/.test(ua) && matchMedia('(hover: hover) and (pointer: fine)').matches && !REDUCE) document.documentElement.classList.add('lg-svg');
 
   /* ---------- 토스트 ---------- */
   const toastBox = $('#toasts');
@@ -92,6 +95,22 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { langPop.hidden = true; setMega(false); } });
   $$('[data-lang-link], .ftr-langs a, .m-langs a').forEach(a => a.addEventListener('click', () => store.set('vics.lang', a.getAttribute('hreflang'))));
 
+  // 헤더 메뉴 폭 맞추기 (언어마다 길이가 달라 CSS 중단점만으로는 부족)
+  const hin = $('.hdr-in'), prioLinks = $$('.gnb [data-prio]').sort((a, b) => b.dataset.prio - a.dataset.prio);
+  function fitNav() {
+    const root = document.documentElement;
+    root.classList.remove('nav-compact', 'nav-trim'); prioLinks.forEach(l => l.hidden = false);
+    if (innerWidth <= 1024 || !hin) return;
+    const fits = () => hin.scrollWidth <= hin.clientWidth + 1;
+    if (fits()) return;
+    root.classList.add('nav-trim');   // 햄버거 버튼 폭까지 포함해서 잰다
+    let n = 0; while (!fits() && n < prioLinks.length - 1) prioLinks[n++].hidden = true;
+    if (!fits()) { prioLinks.forEach(l => l.hidden = false); root.classList.replace('nav-trim', 'nav-compact'); }
+  }
+  fitNav();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNav);
+  let fnT; addEventListener('resize', () => { clearTimeout(fnT); fnT = setTimeout(fitNav, 120); });
+
   // 메뉴 드로어
   $$('.js-menu-open').forEach(b => b.addEventListener('click', () => openDlg($('#dlgMenu'))));
   $$('.js-close-nav').forEach(a => a.addEventListener('click', () => closeDlg($('#dlgMenu'))));
@@ -109,9 +128,11 @@
     const mode = portrait ? 'portrait' : big ? '4k' : 'hd';
     if (mode === vMode) return;
     const t = video.currentTime || 0;
-    vMode = mode;
-    video.poster = portrait ? video.dataset.posterPortrait : video.poster;
     const src = video.dataset['src' + (mode === '4k' ? '4k' : mode === 'hd' ? 'Hd' : 'Portrait')];
+    if (portrait) video.poster = video.dataset.posterPortrait;
+    vMode = mode;
+    // HTML <source media>로 브라우저가 이미 맞는 파일을 골랐으면 다시 받지 않음
+    if (video.currentSrc && video.currentSrc.endsWith(src.split('/').pop())) return;
     video.innerHTML = `<source src="${src}" type="video/mp4">`;
     video.load();
     if (t) video.currentTime = t;
@@ -123,7 +144,9 @@
     vidToggle.setAttribute('aria-label', paused ? vidToggle.dataset.labelPlay : vidToggle.dataset.labelPause);
   }
   if (video) {
-    if (REDUCE) { video.removeAttribute('autoplay'); video.pause(); }
+    // 데이터 절약 모드: 자동 재생하지 않음 (포스터만, 재생 버튼으로 시작)
+    if ((navigator.connection || {}).saveData) userPaused = true;
+    if (REDUCE || userPaused) { video.removeAttribute('autoplay'); video.pause(); }
     pickVideo();
     let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(pickVideo, 300); });
     video.addEventListener('play', setVidBtn); video.addEventListener('pause', setVidBtn);
@@ -157,21 +180,42 @@
   }
 
   /* ---------- 스크롤 공통 ---------- */
-  const hdr = $('#hdr'), toTop = $('#toTop'), finderBg = $('.finder-bg');
-  let ticking = false;
+  const hdr = $('#hdr'), toTop = $('#toTop'), finderBg = $('.finder-bg'), dock = $('#mDock');
+  let ticking = false, lastY = scrollY, dockBlock = false;
   function onScroll() {
     if (ticking) return; ticking = true;
     requestAnimationFrame(() => {
       ticking = false;
-      const y = scrollY;
+      const y = scrollY, dy = y - lastY; lastY = y;
       document.body.classList.toggle('is-top', y < 10);
       toTop.classList.toggle('is-on', y > innerHeight * 2.2);
+      // 모바일: 내릴 때 헤더 숨김 · 올릴 때 다시 표시 / 히어로 이후 하단 바
+      const pastHero = hero ? y > hero.offsetHeight - innerHeight * 0.6 : y > innerHeight;
+      if (NARROW()) {
+        if (dy > 6 && y > innerHeight) hdr.classList.add('is-hidden');
+        else if (dy < -6 || y < innerHeight) hdr.classList.remove('is-hidden');
+      } else hdr.classList.remove('is-hidden');
+      const dockOn = NARROW() && pastHero && !dockBlock;
+      if (dock) { dock.classList.toggle('is-on', dockOn); document.body.classList.toggle('dock-on', dockOn); }
       heroFrame(); seqFrame();
       if (finderBg) { const r = finderBg.parentElement.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) finderBg.style.setProperty('--py', ((r.top - innerHeight / 2) * -0.12).toFixed(1) + 'px'); }
     });
   }
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll);
+  // 상담·제휴 섹션과 푸터가 보이면 하단 바를 내림 (같은 버튼이 화면에 있으므로)
+  const dockHide = new Set();
+  const dockIO = new IntersectionObserver(ens => { ens.forEach(en => en.isIntersecting ? dockHide.add(en.target) : dockHide.delete(en.target)); dockBlock = dockHide.size > 0; onScroll(); }, { threshold: 0.15 });
+  ['#contact', '#partner', '.ftr'].forEach(s => { const el = $(s); if (el) dockIO.observe(el); });
+  // 배경 이미지 지연 로드
+  // (CSS 변수 안의 상대 경로는 CSS 파일 기준으로 풀려서 깨지므로, 여기서 절대 URL로 바꿔 넣는다)
+  const bgIO = new IntersectionObserver(ens => ens.forEach(en => {
+    if (!en.isIntersecting) return;
+    const el = en.target, src = (NARROW() && el.dataset.bgM) || el.dataset.bg;
+    if (src) el.style.backgroundImage = `url("${new URL(src, location.href).href}")`;
+    bgIO.unobserve(el);
+  }), { rootMargin: '120% 0px' });
+  $$('.lazy-bg').forEach(el => bgIO.observe(el));
   toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: REDUCE ? 'auto' : 'smooth' }));
 
   /* ---------- 등장 · 숫자 ---------- */
@@ -238,6 +282,23 @@
 
   /* ---------- 프로그램 필터 ---------- */
   const grid = $('#pgrid'), cards = $$('.pcard', grid), pempty = $('#pempty'), pcount = $('.pf-count');
+  // 모바일: 카드 6개씩 보여주고 '더 보기'로 이어서 (32개 한 줄이면 화면 20장 분량)
+  const pmore = $('#pmore'), pmoreN = $('.pmore-n'), PAGE = 6;
+  let shown = PAGE, visList = [];
+  function paginate() {
+    const lim = NARROW() ? shown : Infinity;
+    visList.forEach((c, i) => c.hidden = i >= lim);
+    const rest = visList.length - Math.min(lim, visList.length);
+    pmore.hidden = rest <= 0;
+    pmoreN.textContent = rest > 0 ? ` (${rest})` : '';
+  }
+  $('.js-pmore').addEventListener('click', () => {
+    const first = visList[shown];
+    shown += PAGE * 2; paginate();
+    if (first) { const b = $('a, button', first); b && b.focus({ preventScroll: true }); }
+  });
+  let pmW = innerWidth; addEventListener('resize', () => { if ((pmW < 821) !== (innerWidth < 821)) { pmW = innerWidth; paginate(); } });
+  visList = cards.slice(); paginate();
   const F = { route: new Set(), field: new Set(), country: new Set(), teach: new Set(), dur: new Set(), online: false, q: '' };
   const qIndex = Object.fromEntries(PROGS.map(p => {
     const t = ptxt(p.id);
@@ -272,12 +333,13 @@
     const render = () => {
       $$('.skel', grid).forEach(s => s.remove());
       sorted.forEach(c => { grid.appendChild(c); c.hidden = !vis.includes(c); c.classList.add('is-in'); });
+      visList = sorted.filter(c => vis.includes(c)); shown = PAGE; paginate();
       pempty.hidden = vis.length > 0;
       pcount.textContent = fmt(pcount.dataset.tpl, { n: vis.length });
     };
     clearTimeout(skelTimer);
     if (!withSkeleton || REDUCE) return render();
-    cards.forEach(c => c.hidden = true); $$('.skel', grid).forEach(s => s.remove());
+    cards.forEach(c => c.hidden = true); $$('.skel', grid).forEach(s => s.remove()); pmore.hidden = true;
     const n = Math.min(Math.max(vis.length, 1), 6);
     for (let i = 0; i < n; i++) { const s = document.createElement('div'); s.className = 'skel'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<i class="s-img"></i><div class="s-pad"><i class="s-l1"></i><i class="s-l2"></i><i class="s-l3"></i><i class="s-l4"></i></div>'; grid.appendChild(s); }
     pcount.textContent = T.ui.loading + '…';
@@ -322,7 +384,7 @@
   let saved = store.get('vics.saved', []).filter(id => PBYID[id]);
   function syncSaved() {
     $$('.js-save').forEach(b => b.setAttribute('aria-pressed', saved.includes(b.dataset.id)));
-    const c = $('[data-saved-count]'); c.textContent = saved.length; c.hidden = !saved.length;
+    $$('[data-saved-count]').forEach(c => { c.textContent = saved.length; c.hidden = !saved.length; });
     store.set('vics.saved', saved);
   }
   function toggleSave(id, btn) {
@@ -338,11 +400,14 @@
     const box = $('#savedList');
     box.innerHTML = saved.length ? saved.map(id => {
       const p = PBYID[id], t = ptxt(id);
-      return `<div class="saved-item"><img src="${img(p.img)}" alt=""><div><b>${esc(t.title)}</b><span>${esc(countryNames(p))} · ${esc(t.duration)}</span></div><button class="icon-btn heart js-save" data-id="${id}" aria-pressed="true" aria-label="${esc(T.programs.save)}">${icon('i-heart')}</button></div>`;
+      return `<div class="saved-item"><img src="${imgM(p.img)}" alt=""><div><b>${esc(t.title)}</b><span>${esc(countryNames(p))} · ${esc(t.duration)}</span></div><button class="icon-btn heart js-save" data-id="${id}" aria-pressed="true" aria-label="${esc(T.programs.save)}">${icon('i-heart')}</button></div>`;
     }).join('') : `<p class="saved-empty">${esc(T.saved.empty)}</p>`;
     $('.js-consult-saved').hidden = !saved.length;
   }
-  $$('.js-saved-open').forEach(b => b.addEventListener('click', () => { renderSaved(); openDlg($('#dlgSaved')); }));
+  $$('.js-saved-open').forEach(b => b.addEventListener('click', () => {
+    const menu = $('#dlgMenu'), go = () => { renderSaved(); openDlg($('#dlgSaved')); };
+    if (menu.open) { closeDlg(menu); setTimeout(go, REDUCE ? 0 : 380); } else go();
+  }));
   $('.js-consult-saved').addEventListener('click', () => { closeDlg($('#dlgSaved')); openConsult({ saved: true }); });
   $('#savedList').addEventListener('click', e => { const it = e.target.closest('.saved-item'); if (it && !e.target.closest('.js-save')) { const id = $('.js-save', it).dataset.id; openProgram(id); } });
   syncSaved();
@@ -388,7 +453,7 @@
     const p = PBYID[id], t = ptxt(id); if (!p) return;
     const st = T.programs.status[p.status];
     $('#programSheet').innerHTML = `
-      <div class="pm-hero"><img src="${img(p.img)}" alt=""><button class="icon-btn pm-close js-close" aria-label="${esc(T.ui.close)}">${icon('i-close')}</button>
+      <div class="pm-hero"><img ${imgSet(p.img)} alt=""><button class="icon-btn pm-close js-close" aria-label="${esc(T.ui.close)}">${icon('i-close')}</button>
         <div class="pm-t"><p class="pcard-geo">${esc(T.routes.items[p.route].name)} · ${esc(countryNames(p))}</p><h2 id="dlgProgramT">${esc(t.title)}</h2></div></div>
       <div class="pm-body">
         <p class="pm-sum">${esc(t.summary)}</p>
@@ -419,7 +484,7 @@
     const f = T.fields.items[fid];
     const rel = PROGS.filter(p => p.fields.includes(fid));
     $('#fieldSheet').innerHTML = `
-      <div class="fd-hero"><img src="${img('fields/' + fid + '.webp')}" alt=""><button class="icon-btn pm-close js-close" aria-label="${esc(T.ui.close)}">${icon('i-close')}</button><div class="fd-t"><p>${esc(f.en)}</p><h2 id="dlgFieldT">${esc(f.name)}</h2></div></div>
+      <div class="fd-hero"><img ${imgSet('fields/' + fid + '.webp')} alt=""><button class="icon-btn pm-close js-close" aria-label="${esc(T.ui.close)}">${icon('i-close')}</button><div class="fd-t"><p>${esc(f.en)}</p><h2 id="dlgFieldT">${esc(f.name)}</h2></div></div>
       <div class="fd-body">
         <p class="pm-sum">${esc(f.desc)}</p>
         <div><p class="pm-h">${esc(T.fields.checklist)}</p><ul class="pm-points">${f.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
@@ -704,6 +769,51 @@
         toast(T.consult.done); setTimeout(() => toast(T.consult.demo, { icon: 'i-info', ms: 5200 }), 500);
       }
       cForm.reset(); closeDlg(dlgConsult);
+    } catch { toast(T.consult.fail, { icon: 'i-info', ms: 5000 }); }
+    finally { btn.disabled = false; btn.textContent = label; }
+  });
+
+  /* ---------- 제휴 문의 드로어 (에이전트 · 교육기관 · 단체) ---------- */
+  const pForm = $('#partnerForm'), dlgPartner = $('#dlgPartner');
+  function openPartner(type) {
+    if (type) { const r = $(`input[name=ptype][value="${type}"]`, pForm); if (r) r.checked = true; }
+    closeDlg($('#dlgMenu'));
+    openDlg(dlgPartner);
+    setTimeout(() => pForm.org.focus({ preventScroll: true }), 80);
+  }
+  $$('.js-partner-open').forEach(b => b.addEventListener('click', e => { e.preventDefault(); openPartner(b.dataset.ptype); }));
+  function pValidate() {
+    const C = T.consult; let ok = true, first = null;
+    const chk = (el, msg) => { fieldErr(el, msg); if (msg) { ok = false; first = first || el; } };
+    ['org', 'name', 'country'].forEach(n => chk(pForm[n], pForm[n].value.trim() ? '' : C.required));
+    const em = pForm.email.value.trim();
+    chk(pForm.email, !em ? C.required : (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) ? '' : C.invalidEmail));
+    chk(pForm.consent, pForm.consent.checked ? '' : C.needConsent);
+    if (first) first.focus();
+    return ok;
+  }
+  ['org', 'name', 'country', 'email'].forEach(n => pForm[n].addEventListener('blur', () => { if (pForm[n].getAttribute('aria-invalid') === 'true') pValidate(); }));
+  pForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!pValidate()) return;
+    const btn = $('button[type=submit]', pForm); const label = btn.textContent;
+    btn.disabled = true; btn.textContent = T.consult.sending + '…';
+    const fd = new FormData(pForm);
+    const payload = {
+      kind: 'partner', type: fd.get('ptype'), org: fd.get('org'), name: fd.get('name'), country: fd.get('country'), email: fd.get('email'), phone: fd.get('phone'),
+      web: fd.get('web'), fields: fd.getAll('fields'), volume: fd.get('volume'), message: fd.get('message'), lang: D.lang, page: location.href, consent: true, at: new Date().toISOString()
+    };
+    const ep = (D.config || {}).inquiryEndpoint;
+    try {
+      if (ep) {
+        const r = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+        if (!r.ok) throw new Error(r.status);
+        toast(T.partner.done, { ms: 4600 });
+      } else {
+        const list = store.get('vics.partners', []); list.push(payload); store.set('vics.partners', list);
+        toast(T.partner.done, { ms: 4600 }); setTimeout(() => toast(T.consult.demo, { icon: 'i-info', ms: 5200 }), 500);
+      }
+      pForm.reset(); closeDlg(dlgPartner);
     } catch { toast(T.consult.fail, { icon: 'i-info', ms: 5000 }); }
     finally { btn.disabled = false; btn.textContent = label; }
   });

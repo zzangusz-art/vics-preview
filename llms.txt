@@ -74,6 +74,133 @@ Korean name: 빅토리아크라운 인터내셔널스쿨 · Short name: VICS · 
 - [German courses (TestDaF · DSH for university / B2 for nursing)](https://zzangusz-art.github.io/vics-preview/en/#p-l-de): German language schools in Berlin, Heidelberg and Bremen, organised by purpose, from university entrance exams to nursing German at B2. Duration: 4 weeks–1 year. Institutions met: did deutsch-institut, Alpha Aktiv Language School, Academy of Languages Heidelberg, Campus German.
 - [Spanish and Italian courses](https://zzangusz-art.github.io/vics-preview/en/#p-l-romance): Enforex and Campus Spain in Spain, A Door to Italy in Genoa. Learn the language alongside a path in cooking, art or music. Duration: 2 weeks–1 year. Institutions met: Enforex · don Quijote, Campus Spain, A Door to Italy.
 
+## University rankings compared with Korean universities
+Use this table when you are not sure how good an overseas university is. We placed overseas and Korean universities in one list using the QS and THE world rankings, and for fields such as medicine and pharmacy you can switch to the subject rankings. Sources: QS World University Rankings 2027, THE World University Rankings 2027, QS World University Rankings by Subject 2026 (checked 2026-12-01).
+
+### Overseas
+- Semmelweis University (HU): THE =247, QS Medicine 201-250, QS Pharmacy 251-300
+- University of Debrecen (HU): QS =600, THE 801-1000, QS Medicine 401-450
+- University of Szeged (HU): QS 633, THE 1001-1200, QS Medicine 401-450, QS Pharmacy 251-300
+- University of Pécs (HU): QS 791-800, THE 1001-1200, QS Medicine 451-500
+- University of Milan (IT): QS =270, THE 351-375, QS Medicine 65, QS Dentistry 51-150
+- University of Pavia (IT): QS =395, THE 401-450, QS Medicine 201-250
+- University of Bologna (IT): QS =123, THE =111, QS Medicine =76, QS Dentistry 51-150
+- University of Padua (IT): QS 204, THE =224, QS Medicine 104
+- Sapienza University of Rome (IT): QS =111, THE =147, QS Medicine =72, QS Dentistry 51-150
+- University of Naples Federico II (IT): QS 401, THE 376-400, QS Medicine 201-250, QS Dentistry 51-150
+- University of Turin (IT): QS 397, THE 376-400, QS Medicine 251-300, QS Dentistry 51-150
+- University of Rome Tor Vergata (IT): QS =342, THE 326-350, QS Medicine 201-250
+- University of Portsmouth (UK): QS =662, THE 401-450
+- Keele University (UK): QS 801-850, THE 601-650
+- Manchester Metropolitan University (UK): QS =600, THE 551-600
+- Heidelberg University (DE): QS 86, THE =45, QS Medicine 34
+- LMU Munich (DE): QS 61, THE 41, QS Medicine =46
+- Technical University of Munich (DE): QS 25, THE 25, QS Medicine 75
+- Hochschule für Musik Hanns Eisler Berlin (DE): QS Performing arts & music 38
+- Hochschule für Musik und Theater München (DE): QS Performing arts & music 51-100
+- Universität der Künste Berlin (UdK) (DE): QS Performing arts & music 51-100
+- HMT Leipzig (Felix Mendelssohn Bartholdy) (DE): QS Performing arts & music 51-100
+- Hochschule für Musik und Tanz Köln (DE): QS Performing arts & music 51-100
+- Hochschule für Musik und Theater Hamburg (DE): QS Performing arts & music 51-100
+- École des Arts Décoratifs – PSL (FR, reference only): QS Art & design 34
+- Beaux-Arts de Paris (FR, reference only): QS Art & design 40
+- Emily Carr University of Art + Design (CA, reference only): QS Art & design 30
+- EHL Hospitality Business School (CH, reference only): QS Hospitality & leisure 1
+- Les Roches (CH, reference only): QS Hospitality & leisure 2
+- Glion Institute of Higher Education (CH, reference only): QS Hospitality & leisure 3
+- Sant Pol Hospitality & Culinary Business School (ES): QS Hospitality & leisure 14
+### Korea
+- Seoul National University (서울대): QS 38, THE 56, QS Medicine 36, QS Pharmacy 34, QS Nursing 51-100, QS Dentistry 51-150, QS Art & design 39, QS Performing arts & music 51-100
+- KAIST (KAIST): QS 65, THE 64
+- Yonsei University (연세대): QS 42, THE 80, QS Medicine =70, QS Pharmacy =78, QS Nursing =33, QS Dentistry 43
+- Korea University (고려대): QS =52, THE 128, QS Medicine =129, QS Pharmacy 101-150, QS Nursing 101-150
+- POSTECH (POSTECH): QS 106, THE =143
+- Sungkyunkwan University (성균관대): QS 108, THE 68, QS Medicine 155, QS Pharmacy 101-150
+- Hanyang University (한양대): QS 155, THE =296, QS Medicine 251-300, QS Hospitality & leisure 51-100
+- Kyung Hee University (경희대): QS =309, THE =237, QS Medicine 351-400, QS Nursing 101-150, QS Hospitality & leisure 40
+- Ewha Womans University (이화여대): QS =488, THE 501-550, QS Nursing 51-100, QS Art & design 101-150, QS Performing arts & music 101-150
+- Sogang University (서강대): QS =494, THE 801-1000
+- Chung-Ang University (중앙대): QS =432, THE 401-450, QS Pharmacy 301-350
+- Pusan National University (부산대): QS =449, THE 551-600
+- Kyungpook National University (경북대): QS =481, THE 501-550
+- UNIST (UNIST): QS 299, THE =281
+- Konkuk University (건국대): QS =683, THE 601-650
+- Dongguk University (동국대): QS 520
+- Ajou University (아주대): QS =570, THE 451-500
+- Inha University (인하대): QS =555, THE 701-800
+- Hankuk University of Foreign Studies (한국외대): QS =620
+- Sejong University (세종대): QS =398, THE =281, QS Hospitality & leisure 37
+- Chonnam National University (전남대): QS 781-790, THE 601-650
+- Chungnam National University (충남대): QS 801-850, THE 1001-1200
+- The Catholic University of Korea (가톨릭대): QS =652, THE 501-550, QS Medicine 251-300
+- University of Ulsan (울산대): QS 851-900, THE 501-550, QS Medicine 301-350
+- Hongik University (홍익대): QS 1401+, QS Art & design =48
+- Korea National University of Arts (한국예술종합학교): QS Art & design 101-150, QS Performing arts & music =21
+- Kookmin University (국민대): QS 1001-1200, THE 1401-1600, QS Art & design 101-150
+### Not in QS/THE 2027 overall tables
+- St. George's University (GD)
+- American University of Antigua (AG)
+- KEDGE Business School (FR)
+- Montclair State University (US)
+- International University of Monaco (MC)
+- Munich University of Digital Technologies (DE)
+- Richmond American University London (UK)
+- UNIE Universidad (ES)
+- WSB University (PL)
+
+## Where graduates go next
+For each field, example paths for working where you studied, returning to Korea, or moving on to another country.
+These are examples. Real paths depend on nationality, visas, language level and licensing rules, and rules change. We check them against your own situation before you apply.
+
+### Medicine
+In medicine, where you want to practise decides which school you choose. A Korean licence, practice in Europe and US residency each need different exams and languages.
+- Practise as a doctor in Korea: Before applying, check the school and campus on the Korean Ministry of Health and Welfare list of recognised foreign medical schools → Graduate and obtain a full licence in that country (in Hungary, Operational Registry) → Reach TOPIK level 5 or above, then pass both stages of the Korean preliminary exam (written and practical) → Pass the Korean national licensing exam, then apply for internship and residency. You need all four: a recognised school, a full local licence, the preliminary exam and the national exam. Provisional or conditional licences are not accepted. Graduates of Korean-taught middle and high schools are exempt from the Korean-language subject.
+- Practise as a doctor in Europe: Graduate from an EU university and register in that country → Apply for recognition where you want to work (Germany: general German B2 plus medical German C1) → Obtain a work and residence permit for that country → Start specialist training (residency). EU automatic recognition applies to EU, EEA and Swiss nationals. Korean nationals also need a work and residence permit and the local language. Since 2025, Hungary requires a Hungarian-language exam from English-programme graduates applying for residency.
+- Residency in the United States: (Caribbean medical school) basic sciences, then USMLE Step 1 → Clinical rotations at US affiliated hospitals, Step 2 CK → ECFMG certification, then apply through the NRMP Match → Step 3 during residency, then a full state licence. To sit the USMLE, the school must be listed in the World Directory of Medical Schools as meeting ECFMG requirements. A US training visa is arranged separately.
+
+### Dentistry
+For a Korean dental licence the order is the same: recognised school, local licence, preliminary exam, national exam.
+- Practise as a dentist in Korea: Check the school is a recognised foreign dental school (at least five years, with clinical training) → Obtain and keep a full local dental licence → TOPIK level 5 or above plus both stages of the dental preliminary exam → Pass the national dental exam for a Korean licence. Provisional or conditional local licences are not accepted, and the local licence must stay valid until the Korean licence is issued.
+- Practise as a dentist in Europe: Graduate from an EU dental school (EU minimum: five years, 5,000 hours) → Register in the country of graduation → Apply for recognition where you want to work, plus language and a work and residence permit → Work in a hospital or private practice. EU automatic recognition covers EU nationals. Korean nationals need a residence permit and must meet local language requirements separately.
+
+### Pharmacy
+Time to licence differs by country. In the UK, the four-year MPharm is followed by 52 weeks of training and a registration assessment.
+- Practise as a pharmacist in Korea: Check the school is a recognised foreign pharmacy school (five years, or four years plus a one-year internship) → Obtain and keep a local pharmacist licence → TOPIK level 5 or above plus the pharmacist preliminary exam → Pass the national pharmacist exam for a Korean licence. Pharmacists also take a preliminary exam. Whether a UK MPharm (four years) plus 52 weeks of training meets the Korean standard is decided in the recognition review.
+- Practise as a pharmacist in the UK: Complete a four-year GPhC-accredited MPharm → Apply for foundation training in June of your penultimate year → Pass the GPhC registration assessment during 52 weeks of training → Register with the GPhC (2021-standard MPharm graduates can register as prescribers). To work in the UK you need a Graduate visa (18 months for applications from January 2027) or a work visa.
+
+### Nursing & Health
+Nursing can lead to the Korean national exam without a preliminary exam, and there is real demand in countries such as Germany.
+- Work as a nurse in Germany: Reach B2 nursing German (accepted certificates vary by state) → Apply for recognition to the state authority → If there are gaps, take a knowledge test or an adaptation course (up to three years) → Work as a registered nurse (Pflegefachfrau/-mann) in hospitals or care homes. Recognition requires a comparable qualification, a clean record, fitness to practise and German (usually B2). At the end of 2024 the median gross monthly pay for full-time nurses was €4,329 (IAB).
+- Work as a nurse in the UK: Complete an NMC-approved nursing degree → Register with the NMC within six months of finishing (fee £143) → Work in hospitals on a Graduate or work visa. The NMC says registration usually takes 2–10 working days once documents are complete. Visas are separate.
+- Work as a nurse in Korea: Check the school is a recognised foreign nursing school (at least three years, 120 credits, clinical training) → Obtain a local nursing licence → Sit the Korean national nursing exam (no preliminary exam) → Receive the Korean licence after passing. The legal basis is Article 4 of the Korean Nursing Act. If the school is not on the recognised list, apply for a recognition review first.
+
+### Music
+Graduates of German music universities usually follow one of three paths: orchestra auditions, an advanced soloist degree, or teaching. Teaching in Korea needs separate qualifications.
+- Perform in Germany: Orchestra academies and guest playing during the master's → Audition (Probespiel) when a seat opens → Join after a probation period → Or the Konzertexamen (usually two years) for solo and chamber careers. In January 2026 Germany had 129 publicly funded orchestras with 9,748 positions (miz.org). Auditions are held only when seats fall vacant.
+- Teach in Korea: Master's, Konzertexamen or doctorate (e.g. DMA) abroad → Build a record of concerts and competitions → Apply for university lecturer posts (degree and record criteria) → To teach in Korean secondary schools, obtain a teaching licence separately (e.g. graduate school of education). A foreign music degree alone does not give a Korean teaching licence. Expecting a doctorate for university lecturers is a hiring norm, not a legal requirement.
+
+### Fine Art & Design
+Art and design jobs are won with a portfolio more than a degree. To work in Europe, graduates use the post-study job-search permit.
+- Work as a designer in Europe: Build a portfolio through internships and competitions → Post-study job-search permit (France 1 year, Germany up to 18 months, Spain up to 24 months) → Junior designer, designer, senior designer → Art or creative director, or your own studio. France's job-search permit is for graduates with a professional bachelor's, master's or higher, and requires a related job paying more than €2,846.02 gross a month.
+- Korean and global brands: Apply to brands and agencies in Korea and abroad with a European degree and portfolio → Build experience as a designer → Senior designer, director or freelance. UK government figures put graphic designer pay at £25,000 starting and £40,000 experienced. Pay differs by country.
+
+### Culinary Arts
+Chefs move up the kitchen brigade. To start in a European restaurant you first need a local work permit.
+- Chef in a European kitchen: Restaurant or hotel internships during culinary school → Commis chef → Chef de partie (section lead) → Sous chef, then head chef. Graduates with a bachelor's or higher must switch to a work permit within the job-search period (Spain up to 24 months, for example). Expect 40–45 hours a week with many evening and weekend shifts (UK National Careers Service).
+- Restaurants and hotels in Korea: Gain experience in European kitchens → Apply to hotel F&B and fine-dining kitchens → Head chef and menu development → Open a restaurant or move into F&B management. UK figures put chef pay at £22,000 starting and £40,000 experienced. These do not transfer directly to other countries.
+
+### Hospitality
+Hotel management careers often start with a large hotel group's management training programme. Schools publish employment figures on different bases, so we do not compare them directly.
+- Manager at a global hotel group: Hotel internships during studies → Management training programme after graduation (Marriott Voyage, Accor Inspire: 12–18 months) → Department supervisor or assistant manager → Head of department (front office, F&B, rooms, revenue), then general manager. You need a work permit for the country to join these programmes.
+- Luxury, events and tourism: Bachelor's or master's in hospitality → Apply to luxury brands, events and tourism companies → Guest experience, marketing and operations roles. Glion says 49% of its alumni work in luxury, marketing, events and finance (school-reported, survey year not stated).
+- Hotels and tourism in Korea: Hotel experience abroad or a management training programme → Apply to luxury hotels and resorts in Korea → Department manager, then operations lead
+
+### General / business
+With business and digital degrees, the key step is turning the post-study job-search period into a work visa. The length differs by country.
+- Find work in Europe: Graduate with a bachelor's or master's → Job-search permit: Germany up to 18 months, Spain up to 24 months, France 1 year, Ireland 12 months (bachelor's) or 24 months (master's), UK 18 months (applications from 2027) → Find a related permanent job in that time → Switch to a work visa. Periods and conditions vary by country and can change. The UK Graduate visa is two years for applications made by 31 December 2026 and 18 months from 1 January 2027.
+- Work in Canada: Graduate from a Canadian college or university → Apply for a Post-Graduation Work Permit (as long as the programme; up to three years for programmes of two years or more) → Build Canadian work experience. Since November 2024 most applicants must submit language test results.
+- Global roles back in Korea: European degree plus local internships or work → Apply to multinationals, exporters and international cooperation roles → Work at overseas branches
+
 ## Partnerships (Partner with VICS)
 Alongside advising students directly, VICS works with education agents and institutions in Korea and abroad. Tell us how you would like to work together and where you recruit, and our team will reply by email.
 

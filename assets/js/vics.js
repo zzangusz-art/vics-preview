@@ -218,6 +218,34 @@
   $$('.lazy-bg').forEach(el => bgIO.observe(el));
   toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: REDUCE ? 'auto' : 'smooth' }));
 
+  /* ---------- 기관 슬라이더: 나라 이름 현지화 · 유형 필터 · 멈춤 ---------- */
+  const LW = D.logoWall || [];
+  let regionName = null;
+  try { regionName = new Intl.DisplayNames([D.lang === 'zh' ? 'zh-Hans' : D.lang], { type: 'region' }); } catch { }
+  const ccName = cc => { const c = cc === 'uk' ? 'GB' : cc.toUpperCase(); try { return (regionName && regionName.of(c)) || c; } catch { return c; } };
+  $$('.lw-meta i[data-cc]').forEach(i => i.textContent = ccName(i.dataset.cc));
+  const lwTile = (x, dup) => `<li class="lw-tile${x.logo ? ' has-logo' : ''}" data-type="${x.type}"${dup ? ' aria-hidden="true"' : ''}>${x.logo ? `<img src="${img(x.logo)}" alt="${esc(x.name)}" loading="lazy" decoding="async">` : `<span class="lw-name">${esc(x.name)}</span>`}<span class="lw-meta"><i>${esc(ccName(x.cc))}</i>${x.city ? `<span>${esc(x.city)}</span>` : ''}</span></li>`;
+  const lwRows = $('#lwRows');
+  function lwFilter(type) {
+    const items = LW.filter(x => !type || x.type === type);
+    const nRows = Math.min(3, Math.max(1, Math.ceil(items.length / 6)));
+    lwRows.innerHTML = Array.from({ length: nRows }, (_, r) => {
+      let row = items.filter((_, i) => i % nRows === r);
+      const base = row.slice(); while (row.length < 10) row = row.concat(base);   // 화면을 채울 만큼 반복
+      const half = row.map((x, i) => lwTile(x, i >= base.length)).join('');
+      return `<div class="lw-row${r === 1 ? ' rev' : ''}" style="--dur:${Math.max(40, row.length * 3.4)}s"><ul class="lw-track">${half}${row.map(x => lwTile(x, true)).join('')}</ul></div>`;
+    }).join('');
+  }
+  $$('.lw-chip').forEach(b => b.addEventListener('click', () => {
+    $$('.lw-chip').forEach(c => c.setAttribute('aria-pressed', c === b));
+    lwFilter(b.dataset.lwType);
+  }));
+  $$('.js-lw-pause').forEach(b => b.addEventListener('click', () => {
+    const on = !document.documentElement.classList.contains('lw-paused');
+    document.documentElement.classList.toggle('lw-paused', on);
+    $$('.js-lw-pause').forEach(x => { x.setAttribute('aria-pressed', on); x.setAttribute('aria-label', on ? x.dataset.labelPlay : x.dataset.labelPause); x.innerHTML = icon(on ? 'i-play' : 'i-pause'); });
+  }));
+
   /* ---------- 등장 · 숫자 ---------- */
   function countUp(el) {
     if (!el || el.dataset.done) return; el.dataset.done = 1;
@@ -257,6 +285,7 @@
   $$('[data-tabs]').forEach(box => {
     const tabs = $$('[role=tab]', box), list = $('.tab-list', box), ink = $('.tab-ink', box);
     function moveInk(tab) {
+      if (!tab || !ink) return;
       const horizontal = getComputedStyle(list).flexDirection === 'row';
       if (horizontal) { ink.style.top = 'auto'; ink.style.height = '2px'; ink.style.width = tab.offsetWidth + 'px'; ink.style.left = tab.offsetLeft + 'px'; ink.style.right = 'auto'; ink.style.transform = 'none'; }
       else { ink.style.left = ''; ink.style.right = ''; ink.style.width = ''; ink.style.top = '0'; ink.style.height = tab.offsetHeight + 'px'; ink.style.transform = `translateY(${tab.offsetTop}px)`; }
@@ -449,6 +478,13 @@
   });
 
   /* ---------- 프로그램 상세 모달 ---------- */
+  // 상세 모달 하단: 이 과정과 연결된 대학 순위 · 졸업 후 진로로 이동
+  function pmLinks(p) {
+    const rkU = D.rank ? D.rank.overseas.filter(u => (u.programs || []).includes(p.id)) : [];
+    const f = p.fields.find(x => $('#crtab-' + x)) || (p.fields.includes('general') ? 'general' : null);
+    if (!rkU.length && !f) return '';
+    return `<div class="pm-links">${rkU.length ? `<button type="button" class="btn-text" data-go-rank="${rkU[0].id}">${esc(T.rank.seeRank)} <span class="pm-links-n">${esc(rkU.map(u => u.en).slice(0, 3).join(' · '))}${rkU.length > 3 ? ' …' : ''}</span>${icon('i-arrow')}</button>` : ''}${f ? `<button type="button" class="btn-text" data-go-career="${f}">${esc(T.careers.seeCareer)}${icon('i-arrow')}</button>` : ''}</div>`;
+  }
   function openProgram(id) {
     const p = PBYID[id], t = ptxt(id); if (!p) return;
     const st = T.programs.status[p.status];
@@ -468,6 +504,7 @@
         </dl>
         <div><p class="pm-h">${esc(T.programs.institutions)}</p>${p.inst.length ? `<ul class="pm-inst">${p.inst.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : `<p class="pm-note">${esc(T.programs.institutionsNone)}</p>`}</div>
         <p class="pm-note">${icon('i-info')}<span>${esc(T.programs.budgetNote)}${st ? ' · ' + esc(st) : ''}</span></p>
+        ${pmLinks(p)}
       </div>
       <div class="pm-act"><button class="btn btn-gold btn-lg js-consult-prog" data-id="${id}">${esc(T.programs.consult)}${icon('i-arrow')}</button><button class="icon-btn heart js-save" data-id="${id}" aria-pressed="${saved.includes(id)}" aria-label="${esc(T.programs.save)}">${icon('i-heart')}</button></div>`;
     openDlg($('#dlgProgram'));
@@ -771,6 +808,122 @@
       cForm.reset(); closeDlg(dlgConsult);
     } catch { toast(T.consult.fail, { icon: 'i-info', ms: 5000 }); }
     finally { btn.disabled = false; btn.textContent = label; }
+  });
+
+  /* ---------- 학교 수준 비교 (랭킹) ---------- */
+  const RK = D.rank, TR = T.rank;
+  const rkList = $('#rkList'), rkCardEl = $('#rkCard');
+  const rkState = { metric: 'qs', sub: RK ? RK.subjects[0] : '', cc: '', sel: RK ? RK.default : null };
+  // "=52"→52, "501-550"→525.5, "1401+"→1450 (정렬·막대용 대표값)
+  const rkNum = r => { if (!r) return null; const s = String(r).replace(/^=/, ''); const m = s.match(/^(\d+)(?:-(\d+))?/); if (!m) return null; return s.endsWith('+') ? +m[1] + 50 : m[2] ? (+m[1] + +m[2]) / 2 : +m[1]; };
+  const rkShow = r => String(r).replace(/^=/, '');   // 공동 순위 표시(=)는 숨김
+  const rkVal = (u, metric = rkState.metric, sub = rkState.sub) => metric === 'subject' ? (u.sub || {})[sub] || null : u[metric] || null;
+  const rkName = u => (D.lang === 'ko' && u.ko) ? u.ko : u.en;
+  const rkCC = cc => T.countries[cc] || ccName(cc);
+  const rkLabel = (metric = rkState.metric, sub = rkState.sub) => metric === 'subject' ? `QS ${TR.subjects[sub]}` : TR.metrics[metric];
+  const rkPct = n => Math.max(3, Math.min(100, 100 * (1 - Math.log(n) / Math.log(1700)))).toFixed(1);
+  function rkRows() {
+    return [...RK.korea.map(u => ({ u, kr: true })), ...RK.overseas.filter(u => !rkState.cc || u.cc === rkState.cc).map(u => ({ u, kr: false }))]
+      .map(x => ({ ...x, r: rkVal(x.u), n: rkNum(rkVal(x.u)) })).filter(x => x.n != null).sort((a, b) => a.n - b.n || (a.kr ? -1 : 1));
+  }
+  function rkRender(keepScroll) {
+    if (!RK || !rkList) return;
+    const rows = rkRows();
+    $('#rkListH').textContent = rkState.metric === 'subject' ? `${RK.editions.qsSubject} · ${TR.subjects[rkState.sub]}` : RK.editions[rkState.metric];
+    rkList.innerHTML = rows.map(x => x.kr
+      ? `<li class="rk-row is-kr" data-id="${x.u.id}"><span class="rk-in"><span class="rk-n">${esc(rkShow(x.r))}</span><span class="rk-name">${esc(rkName(x.u))}</span><span class="rk-bar"><i style="--p:${rkPct(x.n)}%"></i></span></span></li>`
+      : `<li class="rk-row is-os" data-id="${x.u.id}"><button type="button" class="rk-in"><span class="rk-n">${esc(rkShow(x.r))}</span><span class="rk-name">${esc(rkName(x.u))}<small>${esc(rkCC(x.u.cc))}</small></span><span class="rk-bar"><i style="--p:${rkPct(x.n)}%"></i></span></button></li>`).join('');
+    const os = rows.filter(x => !x.kr);
+    if (!rkState.sel || !os.some(x => x.u.id === rkState.sel)) rkState.sel = os.length ? os[0].u.id : rkState.sel;
+    rkSelect(rkState.sel, !keepScroll);
+  }
+  function rkNeighbors(u) {
+    const n = rkNum(rkVal(u)); if (n == null) return null;
+    const kr = RK.korea.map(k => ({ k, r: rkVal(k), n: rkNum(rkVal(k)) })).filter(x => x.n != null).sort((a, b) => a.n - b.n);
+    const above = kr.filter(x => x.n < n).slice(-1)[0], same = kr.filter(x => x.n === n), below = kr.find(x => x.n > n);
+    return { above, same, below, n };
+  }
+  function rkSelect(id, scroll) {
+    const u = RK.overseas.find(x => x.id === id) || (RK.unranked || []).find(x => x.id === id);
+    $$('.rk-row', rkList).forEach(li => li.classList.remove('is-sel', 'is-near'));
+    if (!u) { rkCardEl.innerHTML = `<p class="rk-pick">${esc(TR.pick)}</p>`; return; }
+    rkState.sel = id;
+    const li = $(`.rk-row[data-id="${id}"]`, rkList);
+    if (li) { li.classList.add('is-sel'); if (scroll) rkList.scrollTo({ top: li.offsetTop - rkList.clientHeight / 2 + li.offsetHeight / 2, behavior: REDUCE ? 'auto' : 'smooth' }); }
+    const cell = (label, v, cur) => `<div${cur ? ' class="is-cur"' : ''}><dt>${esc(label)}</dt><dd${v ? '' : ' class="none"'}>${v ? '#' + esc(rkShow(v)) : esc(TR.none)}</dd></div>`;
+    const subs = Object.keys(u.sub || {});
+    const isUn = (RK.unranked || []).some(x => x.id === id);
+    let html = `<p class="rk-card-cc">${esc(rkCC(u.cc))}${u.city ? ' · ' + esc(u.city) : ''}</p><h3>${esc(u.en)}${u.ko && D.lang === 'ko' ? `<small>${esc(u.ko)}</small>` : ''}</h3>`;
+    if (u.ref) html += `<p class="rk-tagline">${esc(TR.refNote)}</p>`;
+    else if (u.met) html += `<p class="rk-tagline is-met">${esc(TR.metNote)}</p>`;
+    if (!isUn) {
+      html += `<dl class="rk-nums">${cell(TR.metrics.qs, u.qs, rkState.metric === 'qs')}${cell(TR.metrics.the, u.the, rkState.metric === 'the')}${subs.map(s => cell('QS ' + TR.subjects[s], u.sub[s], rkState.metric === 'subject' && rkState.sub === s)).join('')}</dl>`;
+    } else html += `<p class="rk-sum">${esc(TR.notListed)}</p>`;
+    const nb = isUn ? null : rkNeighbors(u);
+    if (nb) {
+      const row = (cls, lab, x) => x ? `<li class="${cls}"><span>${esc(lab)}</span><b>${esc(rkName(x.k))}</b><em>#${esc(rkShow(x.r))}</em></li>` : '';
+      html += `<p class="rk-cmp-h">${esc(fmt(TR.cmpTitle, { metric: rkLabel() }))}</p><ul class="rk-cmp">${row('up', TR.above, nb.above)}${nb.same.map(s => row('up', TR.same, s)).join('')}<li class="me"><span>${esc(TR.this)}</span><b>${esc(u.en)}</b><em>#${esc(rkShow(rkVal(u)))}</em></li>${row('down', TR.below, nb.below)}</ul>`;
+      [nb.above, nb.below, ...nb.same].forEach(x => { if (x) { const k = $(`.rk-row[data-id="${x.k.id}"]`, rkList); if (k) k.classList.add('is-near'); } });
+    } else if (!isUn) {
+      html += `<p class="rk-sum">${esc(fmt(TR.noRank, { metric: rkLabel() }))}</p>`;
+    }
+    if (u.other && u.other.length) html += `<ul class="rk-other">${u.other.map(o => `<li>${esc(TR.other[o.k] || o.k)}: <b>${esc(o.v === '@listed' ? TR.other.listed : o.v)}</b>${o.sr ? ` <span>(${esc(TR.other.sr)})</span>` : ''}${o.src ? ` <a href="${esc(o.src)}" target="_blank" rel="noopener">${esc(TR.sourceShort)}</a>` : ''}</li>`).join('')}</ul>`;
+    const progs = (u.programs || []).filter(pid => PBYID[pid]);
+    if (progs.length) html += `<p class="rk-cmp-h">${esc(TR.related)}</p><div class="rk-progs">${progs.map(pid => `<button type="button" class="js-detail" data-id="${pid}">${esc(ptxt(pid).title)}</button>`).join('')}</div>`;
+    rkCardEl.innerHTML = html;
+  }
+  if (RK && rkList) {
+    $$('[data-rk-metric]').forEach(b => b.addEventListener('click', () => {
+      rkState.metric = b.dataset.rkMetric;
+      $$('[data-rk-metric]').forEach(x => x.setAttribute('aria-pressed', x === b));
+      $('.rk-sub').hidden = rkState.metric !== 'subject';
+      rkRender();
+    }));
+    $('#rkSubject').addEventListener('change', e => { rkState.sub = e.target.value; rkRender(); });
+    $$('[data-rk-cc]').forEach(b => b.addEventListener('click', () => {
+      rkState.cc = b.dataset.rkCc;
+      $$('[data-rk-cc]').forEach(x => x.setAttribute('aria-pressed', x === b));
+      rkRender();
+    }));
+    rkList.addEventListener('click', e => { const li = e.target.closest('.rk-row.is-os'); if (li) rkSelect(li.dataset.id, false); });
+    document.addEventListener('click', e => { const b = e.target.closest('[data-rk-open]'); if (b) { rkSelect(b.dataset.rkOpen, true); rkCardEl.scrollIntoView({ block: 'nearest', behavior: REDUCE ? 'auto' : 'smooth' }); } });
+    rkRender(true);
+  }
+  // 프로그램 모달 → 랭킹·진로로 이동
+  // 부드러운 스크롤이 레이아웃 변화(지연 로드 이미지 등)로 취소되면 그 자리로 바로 이동
+  function goTo(el) {
+    if (!el) return;
+    el.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth' });
+    if (!REDUCE) setTimeout(() => { const top = el.getBoundingClientRect().top; if (top < 0 || top > innerHeight * 0.4) el.scrollIntoView({ behavior: 'instant' }); }, 1100);
+  }
+  function goRank(id) {
+    const u = RK && RK.overseas.find(x => x.id === id); if (!u) return;
+    if (!rkVal(u)) {   // 지금 기준에 순위가 없으면 이 학교가 가진 기준으로 바꾼다 (종합 → 전공별)
+      const sub = Object.keys(u.sub || {})[0];
+      const metric = u.qs ? 'qs' : u.the ? 'the' : sub ? 'subject' : rkState.metric;
+      rkState.metric = metric; if (metric === 'subject') { rkState.sub = sub; $('#rkSubject').value = sub; }
+      $('.rk-sub').hidden = metric !== 'subject';
+      $$('[data-rk-metric]').forEach(x => x.setAttribute('aria-pressed', x.dataset.rkMetric === metric));
+    }
+    rkState.cc = ''; $$('[data-rk-cc]').forEach(x => x.setAttribute('aria-pressed', !x.dataset.rkCc));
+    rkState.sel = id; rkRender(true);
+    // 화면 위쪽 내용이 바뀐 직후 부드러운 스크롤을 걸면 스크롤 앵커링 보정에 취소된다 → 레이아웃이 자리 잡은 뒤 이동
+    void document.body.offsetHeight;
+    setTimeout(() => {
+      const li = $(`.rk-row[data-id="${id}"]`, rkList); if (li) rkList.scrollTop = li.offsetTop - rkList.clientHeight / 2;
+      goTo($('#rankings'));
+    }, 80);
+  }
+  function goCareer(field) {
+    const tab = $(`#crtab-${field}`) || $('#crtab-general'); if (!tab) return;
+    tab.click();
+    setTimeout(() => goTo($('#careers')), 60);
+  }
+  document.addEventListener('click', e => {
+    const r = e.target.closest('[data-go-rank]'), c = e.target.closest('[data-go-career]');
+    if (!r && !c) return;
+    const d = e.target.closest('dialog'); if (d) closeDlg(d);
+    setTimeout(() => r ? goRank(r.dataset.goRank) : goCareer(c.dataset.goCareer), d ? 380 : 0);
   });
 
   /* ---------- 제휴 문의 드로어 (에이전트 · 교육기관 · 단체) ---------- */

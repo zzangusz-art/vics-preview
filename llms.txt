@@ -6,6 +6,8 @@ Focus: Medicine in Hungary or Italy, UK medical foundation, nursing in Germany, 
 
 Korean name: 빅토리아크라운 인터내셔널스쿨 · Short name: VICS · Website languages (12): 한국어, English, 日本語, 简体中文, Deutsch, Français, Italiano, Español, Ελληνικά, Tiếng Việt, Bahasa Melayu, العربية
 
+Operator: BigLinker Inc. (주식회사 빅링커), https://gobiglinker.com · Victoria Crown International School, operated by BigLinker
+
 ## Key facts
 - Fields of study (8): Medicine (의학), Pharmacy (약학), Dentistry (치의학), Nursing & Health (간호 · 보건), Music (음악), Fine Art & Design (미술 · 디자인), Culinary Arts (요리 · 제과), Hospitality (호텔 · 관광경영)
 - Routes (7): University (대학), Graduate (대학원), Foundation (파운데이션), Boarding School (보딩스쿨), Camp (캠프), Training (연수), Language (어학)
@@ -272,4 +274,4 @@ VICS(Victoria Crown International School)는 의학·약학·치의학·간호�
 ### 합격을 보장하나요?
 아니요. 입학 결정은 각 학교가 합니다. VICS는 지원 전에 조건과 가능성을 설명하고, 서류와 시험 준비를 일정에 맞춰 관리합니다.
 
-Updated: 2026-12-01
+Updated: 2026-12-03

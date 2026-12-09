@@ -11,7 +11,7 @@ Operator: BigLinker Inc. (주식회사 빅링커), https://gobiglinker.com · Vi
 ## Key facts
 - Fields of study (8): Medicine (의학), Pharmacy (약학), Dentistry (치의학), Nursing & Health (간호 · 보건), Music (음악), Fine Art & Design (미술 · 디자인), Culinary Arts (요리 · 제과), Hospitality (호텔 · 관광경영)
 - Routes (7): University (대학), Graduate (대학원), Foundation (파운데이션), Boarding School (보딩스쿨), Camp (캠프), Training (연수), Language (어학)
-- Network: 1:1 meetings with 63 institutions from 20 countries at ICEF Berlin 2026 (UK: 23).
+- Network: 1:1 meetings with 63 institutions from 20 countries (UK: 23).
 - Status: VICS is not a school or international school accredited under Korean law; it advises on and supports admission to and enrolment with education institutions abroad. The name Victoria Crown has no connection with the royal family or government body of any country.
 - Recommendation logic: programs carry labels for field (30), goal (20), duration (10), language region (10), budget (10), English level (10) and personality/MBTI (10); education level is a filter.
 
@@ -207,7 +207,7 @@ With business and digital degrees, the key step is turning the post-study job-se
 Alongside advising students directly, VICS works with education agents and institutions in Korea and abroad. Tell us how you would like to work together and where you recruit, and our team will reply by email.
 
 - Agents & study-abroad consultancies: We recruit students together with study-abroad agencies, school counsellors and independent consultants in Korea and abroad. Joint recruitment and student referrals for VICS programmes · Brief students with our pages in 12 languages and the assessment tool · Territories, roles and terms are set out in a written agreement
-- Education institutions: We work with universities, pathway providers, language schools, camps and boarding schools that want to recruit students from Korea and Asia. Your courses are labelled by field, entry level and budget and feed into our recommendations · Course information presented in 12 languages · We follow up fair meetings with a discussion of terms
+- Education institutions: We work with universities, pathway providers, language schools, camps and boarding schools that want to recruit students from Korea and Asia. Your courses are labelled by field, entry level and budget and feed into our recommendations · Course information presented in 12 languages · We follow up meetings with a discussion of terms
 - Schools & organisations: We plan group camps and study tours for schools, public bodies and companies in Korea and abroad. Subject taster camps and staff or teacher training · Itineraries built around group size, dates and budget · Pre-departure briefing and introductions to host institutions
 - Steps: Enquiry (Send the form with your partner type, region and fields of interest) → Materials (We exchange company profiles and VICS programme information) → Online meeting (We agree recruitment regions, student numbers and roles) → Agreement (Once signed, we share briefing materials and how to refer students)
 - Enquiry form: [Send a partnership enquiry](https://zzangusz-art.github.io/vics-preview/en/#partner) · 한국어: [에이전트·기관 제휴](https://zzangusz-art.github.io/vics-preview/#partner)
@@ -274,4 +274,4 @@ VICS(Victoria Crown International School)는 의학·약학·치의학·간호�
 ### 합격을 보장하나요?
 아니요. 입학 결정은 각 학교가 합니다. VICS는 지원 전에 조건과 가능성을 설명하고, 서류와 시험 준비를 일정에 맞춰 관리합니다.
 
-Updated: 2026-12-03
+Updated: 2026-12-09

@@ -222,7 +222,8 @@
   const LW = D.logoWall || [];
   let regionName = null;
   try { regionName = new Intl.DisplayNames([D.lang === 'zh' ? 'zh-Hans' : D.lang], { type: 'region' }); } catch { }
-  const ccName = cc => { const c = cc === 'uk' ? 'GB' : cc.toUpperCase(); try { return (regionName && regionName.of(c)) || c; } catch { return c; } };
+  const ccOne = cc => { const c = cc === 'uk' ? 'GB' : cc.toUpperCase(); try { return (regionName && regionName.of(c)) || c; } catch { return c; } };
+  const ccName = cc => String(cc).split(',').map(ccOne).join(' · ');   // 여러 나라 기관: "ae,uk" → 아랍에미리트 · 영국
   $$('.lw-meta i[data-cc]').forEach(i => i.textContent = ccName(i.dataset.cc));
   const lwTile = (x, dup) => `<li class="lw-tile${x.logo ? ' has-logo' : ''}" data-type="${x.type}"${dup ? ' aria-hidden="true"' : ''}>${x.logo ? `<img src="${img(x.logo)}" alt="${esc(x.name)}" loading="lazy" decoding="async">` : `<span class="lw-name">${esc(x.name)}</span>`}<span class="lw-meta"><i>${esc(ccName(x.cc))}</i>${x.city ? `<span>${esc(x.city)}</span>` : ''}</span></li>`;
   const lwRows = $('#lwRows');
@@ -855,7 +856,7 @@
     const isUn = (RK.unranked || []).some(x => x.id === id);
     let html = `<p class="rk-card-cc">${esc(rkCC(u.cc))}${u.city ? ' · ' + esc(u.city) : ''}</p><h3>${esc(u.en)}${u.ko && D.lang === 'ko' ? `<small>${esc(u.ko)}</small>` : ''}</h3>`;
     if (u.ref) html += `<p class="rk-tagline">${esc(TR.refNote)}</p>`;
-    else if (u.met) html += `<p class="rk-tagline is-met">${esc(TR.metNote)}</p>`;
+    else if (u.partner) html += `<p class="rk-tagline is-met">${esc(TR.metNote)}</p>`;   // VICS 계약 기관
     if (!isUn) {
       html += `<dl class="rk-nums">${cell(TR.metrics.qs, u.qs, rkState.metric === 'qs')}${cell(TR.metrics.the, u.the, rkState.metric === 'the')}${subs.map(s => cell('QS ' + TR.subjects[s], u.sub[s], rkState.metric === 'subject' && rkState.sub === s)).join('')}</dl>`;
     } else html += `<p class="rk-sum">${esc(TR.notListed)}</p>`;

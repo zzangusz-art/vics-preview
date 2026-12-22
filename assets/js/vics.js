@@ -170,7 +170,7 @@
     video.style.filter = k > 0.001 ? `blur(${(k * 10).toFixed(2)}px) brightness(${(1 - k * 0.3).toFixed(3)})` : '';
     video.style.transform = `scale(${(1 + k * 0.06).toFixed(4)})`;
     const set = (el, a, b, dist = 18) => { const q = ease(prog(p, a, b)); el.style.opacity = q.toFixed(3); el.style.transform = `translateY(${((1 - q) * dist).toFixed(2)}px)`; };
-    set(hEls.eyebrow, 0.08, 0.2);
+    if (hEls.eyebrow) set(hEls.eyebrow, 0.08, 0.2);
     hEls.lines.forEach((ln, i) => { const q = ease(prog(p, 0.11 + i * 0.07, 0.3 + i * 0.07)); ln.style.transform = `translateY(${((1 - q) * 110).toFixed(2)}%)`; });
     set(hEls.lead, 0.28, 0.44); set(hEls.cta, 0.34, 0.5);
     hEls.stats.forEach((s, i) => set(s, 0.46 + i * 0.05, 0.6 + i * 0.05, 40));

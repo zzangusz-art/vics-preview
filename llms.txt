@@ -1,10 +1,10 @@
-# Victoria Crown International (VICS)
+# Victoria Crown International (VCIS)
 
-> VICS (Victoria Crown International) is an overseas education institution that connects students in medicine, pharmacy, dentistry, nursing and health, music, art, culinary arts and hospitality with university, graduate, foundation, boarding school, camp, training and language programmes, mainly in Europe. It is not accredited in Korea as a school or international school; we advise on and support admission to schools abroad and enrolment on their programmes.
+> VCIS (Victoria Crown International) is an overseas education institution that connects students in medicine, pharmacy, dentistry, nursing and health, music, art, culinary arts and hospitality with university, graduate, foundation, boarding school, camp, training and language programmes, mainly in Europe. It is not accredited in Korea as a school or international school; we advise on and support admission to schools abroad and enrolment on their programmes.
 
-Focus: Medicine in Hungary or Italy, UK medical foundation, nursing in Germany, and music, art, culinary and hospitality study in Europe, matched to your profile by VICS.
+Focus: Medicine in Hungary or Italy, UK medical foundation, nursing in Germany, and music, art, culinary and hospitality study in Europe, matched to your profile by VCIS.
 
-Korean name: 빅토리아크라운 인터내셔널 · Short name: VICS · Website languages (12): 한국어, English, 日本語, 简体中文, Deutsch, Français, Italiano, Español, Ελληνικά, Tiếng Việt, Bahasa Melayu, العربية
+Korean name: 빅토리아크라운 인터내셔널 · Short name: VCIS · Website languages (12): 한국어, English, 日本語, 简体中文, Deutsch, Français, Italiano, Español, Ελληνικά, Tiếng Việt, Bahasa Melayu, العربية
 
 Operator: BigLinker Inc. (주식회사 빅링커), https://gobiglinker.com · Victoria Crown International, operated by BigLinker
 
@@ -12,7 +12,7 @@ Operator: BigLinker Inc. (주식회사 빅링커), https://gobiglinker.com · Vi
 - Fields of study (8): Medicine (의학), Pharmacy (약학), Dentistry (치의학), Nursing & Health (간호 · 보건), Music (음악), Fine Art & Design (미술 · 디자인), Culinary Arts (요리 · 제과), Hospitality (호텔 · 관광경영)
 - Routes (7): University (대학), Graduate (대학원), Foundation (파운데이션), Boarding School (보딩스쿨), Camp (캠프), Training (연수), Language (어학)
 - Partner institutions (student-recruitment agreements signed by both parties, as of 2026-12-21): 34 in 12 countries — IH Madrid, ES English, Cavendish School of English, Scuola Leonardo da Vinci, CEL, Humboldt-Institut, Tettenhall College, St. George's University, Wycombe Abbey Summer Programme, GV Malta, GoBritanya, DigiPen Europe–Bilbao, GEDU · Global Banking School, Norwich Free Academy, Howell Management Services, Oxford School of English, Xenophon College London, Enforex · don Quijote, Taronja School, CEDEU, Lacunza IH San Sebastián, Concordia College, Franklin College, Nike Sports Camps, Summer Discovery · Atlas, University West, Western Springs College, BHMS, Munich University of Digital Technologies, Miss Hall's School, Coquitlam School District, Language Tuition Nottingham, Hult International Business School, CLIC International House.
-- Status: VICS is not a school or international school accredited under Korean law; it advises on and supports admission to and enrolment with education institutions abroad. The name Victoria Crown has no connection with the royal family or government body of any country.
+- Status: VCIS is not a school or international school accredited under Korean law; it advises on and supports admission to and enrolment with education institutions abroad. The name Victoria Crown has no connection with the royal family or government body of any country.
 - Recommendation logic: programs carry labels for field (30), goal (20), duration (10), language region (10), budget (10), English level (10) and personality/MBTI (10); education level is a filter.
 
 ## Pages
@@ -33,7 +33,7 @@ Operator: BigLinker Inc. (주식회사 빅링커), https://gobiglinker.com · Vi
 ### University — Bachelor's degrees. Medicine and dentistry are often integrated five- or six-year programmes.
 - [English-taught medicine, dentistry and pharmacy at Hungarian state universities](https://zzangusz-art.github.io/vics-preview/en/#p-u-med-hu): English-taught programmes at state universities in Budapest, Debrecen, Szeged and Pécs. Selection is by entrance exam and interview; students who need more preparation begin with a preparatory year. Duration: 5–6 years (plus a separate one-year preparatory course).
 - [English-taught medicine and dentistry at Italian state universities (IMAT)](https://zzangusz-art.github.io/vics-preview/en/#p-u-med-it): English-taught medicine at Italian state universities selects through a single exam, the IMAT. With relatively low state-university fees, it is among the more affordable routes into medicine in Europe. Duration: 6 years (dentistry: 6 years).
-- [Caribbean MD programmes (clinical training in the US and UK)](https://zzangusz-art.github.io/vics-preview/en/#p-u-med-carib): Caribbean medical schools such as St. George's University in Grenada, a VICS partner. Basic sciences are followed by clinical rotations in US and UK hospitals. Duration: 4–7 years (depending on prior education). Partner institutions: St. George's University.
+- [Caribbean MD programmes (clinical training in the US and UK)](https://zzangusz-art.github.io/vics-preview/en/#p-u-med-carib): Caribbean medical schools such as St. George's University in Grenada, a VCIS partner. Basic sciences are followed by clinical rotations in US and UK hospitals. Duration: 4–7 years (depending on prior education). Partner institutions: St. George's University.
 - [UK degrees in pharmacy (MPharm), nursing and health](https://zzangusz-art.github.io/vics-preview/en/#p-u-health-uk): Pharmacy, nursing and health degrees at UK universities. If direct entry is not possible, students start with a university foundation or pathway programme. Duration: 3–4 years.
 - [Admission to German state music universities (Musikhochschule)](https://zzangusz-art.github.io/vics-preview/en/#p-u-music-de): Admission to German state music universities centres on the practical audition. We manage school selection, audition repertoire and German preparation on a single timetable. Duration: 4 years (bachelor's).
 - [Bachelor's degrees in art and design in France and Canada](https://zzangusz-art.github.io/vics-preview/en/#p-u-art-fr): Bachelor’s programmes at art and design schools in France and Canada, applied for with a portfolio. Duration: 3–4 years.
@@ -55,8 +55,8 @@ Operator: BigLinker Inc. (주식회사 빅링커), https://gobiglinker.com · Vi
 - [College pathways in Ireland and Canada (with post-study work)](https://zzangusz-art.github.io/vics-preview/en/#p-f-college-ie-ca): College programmes in Ireland and Canada, leading from a degree or diploma to local work experience. Duration: 1–4 years.
 
 ### Boarding School — Secondary boarding schools. Prepare for UK medicine through A-levels, or progress to a North American high school.
-- [UK boarding schools (A-level · medicine preparation)](https://zzangusz-art.github.io/vics-preview/en/#p-b-uk): UK boarding schools such as Tettenhall College in Wolverhampton, a VICS partner. Students prepare for UK medical school with A-level Chemistry and Biology. Duration: 2–5 years. Partner institutions: Tettenhall College.
-- [Boarding schools and exchange programmes in Canada and the US](https://zzangusz-art.github.io/vics-preview/en/#p-b-na): High schools in the US and Canada, such as Norwich Free Academy in Connecticut (a VICS partner), and exchange programmes. Students go on to university with a North American high-school diploma. Duration: 1 semester–4 years. Partner institutions: Norwich Free Academy, Coquitlam School District.
+- [UK boarding schools (A-level · medicine preparation)](https://zzangusz-art.github.io/vics-preview/en/#p-b-uk): UK boarding schools such as Tettenhall College in Wolverhampton, a VCIS partner. Students prepare for UK medical school with A-level Chemistry and Biology. Duration: 2–5 years. Partner institutions: Tettenhall College.
+- [Boarding schools and exchange programmes in Canada and the US](https://zzangusz-art.github.io/vics-preview/en/#p-b-na): High schools in the US and Canada, such as Norwich Free Academy in Connecticut (a VCIS partner), and exchange programmes. Students go on to university with a North American high-school diploma. Duration: 1 semester–4 years. Partner institutions: Norwich Free Academy, Coquitlam School District.
 
 ### Camp — Two- to four-week holiday programmes: medical and academic camps, English camps and a German health careers camp.
 - [UK medical and academic summer camps (Oxford · Cambridge)](https://zzangusz-art.github.io/vics-preview/en/#p-c-med-uk): Academic summer camps in medicine, science and the humanities held in Oxford and Cambridge. Small tutorials with university tutors help students test their direction early. Duration: About 2 weeks.
@@ -71,10 +71,10 @@ Operator: BigLinker Inc. (주식회사 빅링커), https://gobiglinker.com · Vi
 - [Short culinary and pastry courses in Spain and France](https://zzangusz-art.github.io/vics-preview/en/#p-t-culinary-short): Culinary and pastry training for those who want short, intensive practice rather than a degree. Duration: 1–6 months.
 
 ### Language — English, German, Spanish and Italian courses, from admissions test preparation to language for the workplace.
-- [English courses in the UK (general · IELTS · medical English)](https://zzangusz-art.github.io/vics-preview/en/#p-l-en-uk): VICS partner language schools including Oxford School of English, Cavendish School of English in Bournemouth and ES English. We cover IELTS for university entry alongside medical and nursing English. Duration: 2 weeks–1 year. Partner institutions: Oxford School of English, Cavendish School of English, ES English, Language Tuition Nottingham.
+- [English courses in the UK (general · IELTS · medical English)](https://zzangusz-art.github.io/vics-preview/en/#p-l-en-uk): VCIS partner language schools including Oxford School of English, Cavendish School of English in Bournemouth and ES English. We cover IELTS for university entry alongside medical and nursing English. Duration: 2 weeks–1 year. Partner institutions: Oxford School of English, Cavendish School of English, ES English, Language Tuition Nottingham.
 - [English courses in Ireland and Malta](https://zzangusz-art.github.io/vics-preview/en/#p-l-en-ie-mt): Language schools in Dublin and Malta. Costs are generally lower than in the UK, and the share of European students tends to be higher. Duration: 4 weeks–1 year. Partner institutions: GV Malta, Cavendish School of English.
-- [German courses (TestDaF · DSH for university / B2 for nursing)](https://zzangusz-art.github.io/vics-preview/en/#p-l-de): German language schools such as Humboldt-Institut, a VICS partner. Courses are split by goal, from university entrance exams to B2 German for nursing. Duration: 4 weeks–1 year. Partner institutions: Humboldt-Institut.
-- [Spanish and Italian courses](https://zzangusz-art.github.io/vics-preview/en/#p-l-romance): VICS partner language schools including Enforex · don Quijote and IH Madrid in Spain and Scuola Leonardo da Vinci in Italy. Learn the language alongside culinary, art or music plans. Duration: 2 weeks–1 year. Partner institutions: Enforex · don Quijote, IH Madrid, Scuola Leonardo da Vinci, Taronja School, Lacunza IH San Sebastián, CLIC International House.
+- [German courses (TestDaF · DSH for university / B2 for nursing)](https://zzangusz-art.github.io/vics-preview/en/#p-l-de): German language schools such as Humboldt-Institut, a VCIS partner. Courses are split by goal, from university entrance exams to B2 German for nursing. Duration: 4 weeks–1 year. Partner institutions: Humboldt-Institut.
+- [Spanish and Italian courses](https://zzangusz-art.github.io/vics-preview/en/#p-l-romance): VCIS partner language schools including Enforex · don Quijote and IH Madrid in Spain and Scuola Leonardo da Vinci in Italy. Learn the language alongside culinary, art or music plans. Duration: 2 weeks–1 year. Partner institutions: Enforex · don Quijote, IH Madrid, Scuola Leonardo da Vinci, Taronja School, Lacunza IH San Sebastián, CLIC International House.
 
 ## University rankings compared with Korean universities
 Use this table when you are not sure how good an overseas university is. We placed overseas and Korean universities in one list using the QS and THE world rankings, and for fields such as medicine and pharmacy you can switch to the subject rankings. Sources: QS World University Rankings 2027, THE World University Rankings 2027, QS World University Rankings by Subject 2026 (checked 2026-12-01).
@@ -195,21 +195,21 @@ With business and digital degrees, the key step is turning the post-study job-se
 - Work in Canada: Graduate from a Canadian college or university → Apply for a Post-Graduation Work Permit (as long as the programme; up to three years for programmes of two years or more) → Build Canadian work experience. Since November 2024 most applicants must submit language test results.
 - Global roles back in Korea: European degree plus local internships or work → Apply to multinationals, exporters and international cooperation roles → Work at overseas branches
 
-## Partnerships (Partner with VICS)
-Alongside advising students directly, VICS works with education agents and institutions in Korea and abroad. Tell us how you would like to work together and where you recruit, and our team will reply by email.
+## Partnerships (Partner with VCIS)
+Alongside advising students directly, VCIS works with education agents and institutions in Korea and abroad. Tell us how you would like to work together and where you recruit, and our team will reply by email.
 
-- Agents & study-abroad consultancies: We recruit students together with study-abroad agencies, school counsellors and independent consultants in Korea and abroad. Joint recruitment and student referrals for VICS programmes · Brief students with our pages in 12 languages and the assessment tool · Territories, roles and terms are set out in a written agreement
+- Agents & study-abroad consultancies: We recruit students together with study-abroad agencies, school counsellors and independent consultants in Korea and abroad. Joint recruitment and student referrals for VCIS programmes · Brief students with our pages in 12 languages and the assessment tool · Territories, roles and terms are set out in a written agreement
 - Education institutions: We work with universities, pathway providers, language schools, camps and boarding schools that want to recruit students from Korea and Asia. Your courses are labelled by field, entry level and budget and feed into our recommendations · Course information presented in 12 languages · We follow up meetings with a discussion of terms
 - Schools & organisations: We plan group camps and study tours for schools, public bodies and companies in Korea and abroad. Subject taster camps and staff or teacher training · Itineraries built around group size, dates and budget · Pre-departure briefing and introductions to host institutions
-- Steps: Enquiry (Send the form with your partner type, region and fields of interest) → Materials (We exchange company profiles and VICS programme information) → Online meeting (We agree recruitment regions, student numbers and roles) → Agreement (Once signed, we share briefing materials and how to refer students)
+- Steps: Enquiry (Send the form with your partner type, region and fields of interest) → Materials (We exchange company profiles and VCIS programme information) → Online meeting (We agree recruitment regions, student numbers and roles) → Agreement (Once signed, we share briefing materials and how to refer students)
 - Enquiry form: [Send a partnership enquiry](https://zzangusz-art.github.io/vics-preview/en/#partner) · 한국어: [에이전트·기관 제휴](https://zzangusz-art.github.io/vics-preview/#partner)
 
 ## FAQ
-### What is VICS?
-VICS (Victoria Crown International) is an overseas education institution that connects students in medicine, pharmacy, dentistry, nursing and health, music, art, culinary arts and hospitality with university, graduate, foundation, boarding school, camp, training and language programmes, mainly in Europe. It is not accredited in Korea as a school or international school; we advise on and support admission to schools abroad and enrolment on their programmes.
+### What is VCIS?
+VCIS (Victoria Crown International) is an overseas education institution that connects students in medicine, pharmacy, dentistry, nursing and health, music, art, culinary arts and hospitality with university, graduate, foundation, boarding school, camp, training and language programmes, mainly in Europe. It is not accredited in Korea as a school or international school; we advise on and support admission to schools abroad and enrolment on their programmes.
 
 ### If I graduate from a medical school abroad, can I sit the Korean medical licensing exam?
-Yes, with conditions. You must graduate from a foreign medical school recognised by Korea's Minister of Health and Welfare, obtain a licence in that country, and pass a preliminary exam before you can sit the national exam (Article 5 of Korea's Medical Service Act). That is why VICS checks the list of recognised foreign universities published by the Korea Health Personnel Licensing Examination Institute (KHPLEI) before choosing a school. St. George's University, for example, is on the edition dated 31 August 2026. Dentists and pharmacists also go through a preliminary exam, and because the criteria can change, we check again at the time of application.
+Yes, with conditions. You must graduate from a foreign medical school recognised by Korea's Minister of Health and Welfare, obtain a licence in that country, and pass a preliminary exam before you can sit the national exam (Article 5 of Korea's Medical Service Act). That is why VCIS checks the list of recognised foreign universities published by the Korea Health Personnel Licensing Examination Institute (KHPLEI) before choosing a school. St. George's University, for example, is on the edition dated 31 August 2026. Dentists and pharmacists also go through a preliminary exam, and because the criteria can change, we check again at the time of application.
 
 ### Can I prepare for medicine or pharmacy if my English score is not yet high enough?
 Yes. Most students first take a language course or a one-year foundation programme. UK medical schools require the UCAT, English-taught medicine in Italy requires the IMAT, and Hungarian medical schools set their own entrance exam and English interview. If you enter your English level in the assessment, it shows the preparatory courses you need.
@@ -218,7 +218,7 @@ Yes. Most students first take a language course or a one-year foundation program
 It depends on the country and school. In the UK and Hungary, there are routes via foundation programmes. In Germany, the treatment of high-school equivalency exam (Korean GED) and Korea's Academic Credit Bank System qualifications has to be checked individually with uni-assist, the university application service, and with the school, so we enquire directly using the student's documents during consultation.
 
 ### What do I need to work as a nurse in Germany?
-Your Korean nursing degree and licence must be recognised by the relevant German state authority, and you usually need German at B2. Some states, such as Bavaria, also require a separate nursing-specific language exam. The VICS programme combines nursing German, recognition documents and orientation in sequence, and our international placements follow the principle of charging applicants no placement fees.
+Your Korean nursing degree and licence must be recognised by the relevant German state authority, and you usually need German at B2. Some states, such as Bavaria, also require a separate nursing-specific language exam. The VCIS programme combines nursing German, recognition documents and orientation in sequence, and our international placements follow the principle of charging applicants no placement fees.
 
 ### How do I prepare for music or art?
 For music, the key is the practical audition; for art and design, the portfolio. German state music universities have relatively low fees, but competition at audition is intense and German is often required. We map out each school's application dates and repertoire requirements and prepare on a one-year timetable.
@@ -233,14 +233,14 @@ English and activity camps generally accept children from the upper years of pri
 Every programme is labelled for field, goal, education level, duration, language region, budget, English level and personality, and receives a score out of 100 based on how closely it overlaps with your answers. Field counts for 30 points, goal for 20 and each remaining item for 10; MBTI accounts for only 10%. Your answers are not sent to a server until you request a consultation.
 
 ### Do you guarantee admission?
-No. Each school makes its own admission decisions. VICS explains the requirements and your chances before you apply, and keeps document and exam preparation on schedule.
+No. Each school makes its own admission decisions. VCIS explains the requirements and your chances before you apply, and keeps document and exam preparation on schedule.
 
 ## 한국어 FAQ
-### VICS는 어떤 곳인가요?
-VICS(Victoria Crown International)는 의학·약학·치의학·간호보건과 음악·미술·요리·호텔 분야 학생을 유럽 중심의 대학·대학원·파운데이션·보딩스쿨·캠프·연수·어학 과정으로 연결하는 해외교육 기관입니다. 국내에서 학교나 국제학교로 인가받은 기관은 아니며, 해외 학교 진학과 과정 등록을 상담·지원합니다.
+### VCIS는 어떤 곳인가요?
+VCIS(Victoria Crown International)는 의학·약학·치의학·간호보건과 음악·미술·요리·호텔 분야 학생을 유럽 중심의 대학·대학원·파운데이션·보딩스쿨·캠프·연수·어학 과정으로 연결하는 해외교육 기관입니다. 국내에서 학교나 국제학교로 인가받은 기관은 아니며, 해외 학교 진학과 과정 등록을 상담·지원합니다.
 
 ### 해외 의대를 졸업하면 한국 의사 국가시험을 볼 수 있나요?
-볼 수 있지만 조건이 있습니다. 보건복지부 장관이 인정한 외국 의대를 졸업하고 그 나라 면허를 받은 뒤, 예비시험에 합격해야 국가시험에 응시할 수 있습니다(의료법 제5조). 그래서 VICS는 학교를 고르기 전에 한국보건의료인국가시험원의 인정 외국 대학 목록부터 대조합니다. 예를 들어 St. George's University는 2026년 8월 31일판 목록에 포함되어 있습니다. 치과의사와 약사도 예비시험을 거치는 구조이며, 기준은 바뀔 수 있어 지원 시점에 다시 확인합니다.
+볼 수 있지만 조건이 있습니다. 보건복지부 장관이 인정한 외국 의대를 졸업하고 그 나라 면허를 받은 뒤, 예비시험에 합격해야 국가시험에 응시할 수 있습니다(의료법 제5조). 그래서 VCIS는 학교를 고르기 전에 한국보건의료인국가시험원의 인정 외국 대학 목록부터 대조합니다. 예를 들어 St. George's University는 2026년 8월 31일판 목록에 포함되어 있습니다. 치과의사와 약사도 예비시험을 거치는 구조이며, 기준은 바뀔 수 있어 지원 시점에 다시 확인합니다.
 
 ### 영어 점수가 부족해도 의대·약대를 준비할 수 있나요?
 가능합니다. 대부분 학생은 어학 과정이나 1년 파운데이션을 먼저 거칩니다. 영국 의대는 UCAT, 이탈리아 영어 의대는 IMAT 시험이 필요하고, 헝가리 의대는 자체 입학시험과 영어 면접을 봅니다. 진단에서 영어 수준을 입력하면 필요한 선행 과정을 함께 보여 줍니다.
@@ -249,7 +249,7 @@ VICS(Victoria Crown International)는 의학·약학·치의학·간호보건과
 나라와 학교마다 다릅니다. 영국과 헝가리는 파운데이션 과정을 거쳐 지원하는 경로가 있습니다. 독일은 검정고시·학점은행제 학력의 처리 방식을 대학 지원 대행기관(uni-assist)과 학교에 개별로 확인해야 해서, 상담 때 학생 서류로 직접 문의합니다.
 
 ### 독일에서 간호사로 일하려면 무엇이 필요한가요?
-한국 간호 학위와 면허를 독일 주 정부에서 인정받아야 하고, 보통 독일어 B2가 필요합니다. 바이에른처럼 간호 전문 언어시험을 따로 보는 주도 있습니다. VICS 연수 과정은 간호 독일어, 인정 서류, 현지 적응 교육을 순서대로 묶었고, 해외 취업은 지원자에게 알선 수수료를 받지 않는 원칙을 따릅니다.
+한국 간호 학위와 면허를 독일 주 정부에서 인정받아야 하고, 보통 독일어 B2가 필요합니다. 바이에른처럼 간호 전문 언어시험을 따로 보는 주도 있습니다. VCIS 연수 과정은 간호 독일어, 인정 서류, 현지 적응 교육을 순서대로 묶었고, 해외 취업은 지원자에게 알선 수수료를 받지 않는 원칙을 따릅니다.
 
 ### 음악·미술 전공은 어떻게 준비하나요?
 음악은 실기 오디션, 미술·디자인은 포트폴리오가 핵심입니다. 독일 국립 음대는 학비가 낮은 편이지만 오디션 경쟁이 치열하고 독일어를 요구하는 경우가 많습니다. 학교별 지원 시기와 오디션 곡 요건을 정리해 1년 일정표로 준비합니다.
@@ -264,6 +264,6 @@ VICS(Victoria Crown International)는 의학·약학·치의학·간호보건과
 모든 프로그램에 전공·목표·학력·기간·언어권·예산·영어 수준·성향 라벨을 붙이고, 답변과 겹치는 정도로 100점 만점 점수를 냅니다. 전공 30, 목표 20, 나머지 항목이 각 10점이며 MBTI는 10%만 반영합니다. 입력한 내용은 상담을 신청하기 전까지 서버로 보내지 않습니다.
 
 ### 합격을 보장하나요?
-아니요. 입학 결정은 각 학교가 합니다. VICS는 지원 전에 조건과 가능성을 설명하고, 서류와 시험 준비를 일정에 맞춰 관리합니다.
+아니요. 입학 결정은 각 학교가 합니다. VCIS는 지원 전에 조건과 가능성을 설명하고, 서류와 시험 준비를 일정에 맞춰 관리합니다.
 
-Updated: 2026-12-22
+Updated: 2026-12-23

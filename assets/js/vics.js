@@ -1,5 +1,5 @@
 /* =========================================================
-   VICS — 인터랙션
+   VCIS — 인터랙션
    히어로 스크롤 시퀀스 · 필터/스켈레톤 · 모달/드로어 · 진단 추천 · 검색 · 비교 · 관심 목록 · 상담 폼 · 토스트
    외부 라이브러리 없음
    ========================================================= */
@@ -738,7 +738,7 @@
   function diagSummary() {
     const last = store.get('vics.diag', null); if (!last) return '';
     const { tags, traits } = profileTags(last.state);
-    return `[VICS ${T.diag.result.title}]\n${T.diag.result.profile}: ${tags.concat(traits).map(x => '#' + x).join(' ')}\n` +
+    return `[VCIS ${T.diag.result.title}]\n${T.diag.result.profile}: ${tags.concat(traits).map(x => '#' + x).join(' ')}\n` +
       last.top.map((r, i) => `${i + 1}. ${ptxt(r.id).title} — ${r.score}%`).join('\n');
   }
   function copyText(s) {
@@ -856,7 +856,7 @@
     const isUn = (RK.unranked || []).some(x => x.id === id);
     let html = `<p class="rk-card-cc">${esc(rkCC(u.cc))}${u.city ? ' · ' + esc(u.city) : ''}</p><h3>${esc(u.en)}${u.ko && D.lang === 'ko' ? `<small>${esc(u.ko)}</small>` : ''}</h3>`;
     if (u.ref) html += `<p class="rk-tagline">${esc(TR.refNote)}</p>`;
-    else if (u.partner) html += `<p class="rk-tagline is-met">${esc(TR.metNote)}</p>`;   // VICS 계약 기관
+    else if (u.partner) html += `<p class="rk-tagline is-met">${esc(TR.metNote)}</p>`;   // VCIS 계약 기관
     if (!isUn) {
       html += `<dl class="rk-nums">${cell(TR.metrics.qs, u.qs, rkState.metric === 'qs')}${cell(TR.metrics.the, u.the, rkState.metric === 'the')}${subs.map(s => cell('QS ' + TR.subjects[s], u.sub[s], rkState.metric === 'subject' && rkState.sub === s)).join('')}</dl>`;
     } else html += `<p class="rk-sum">${esc(TR.notListed)}</p>`;

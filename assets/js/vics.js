@@ -486,15 +486,67 @@
     if (!rkU.length && !f) return '';
     return `<div class="pm-links">${rkU.length ? `<button type="button" class="btn-text" data-go-rank="${rkU[0].id}">${esc(T.rank.seeRank)} <span class="pm-links-n">${esc(rkU.map(u => u.en).slice(0, 3).join(' · '))}${rkU.length > 3 ? ' …' : ''}</span>${icon('i-arrow')}</button>` : ''}${f ? `<button type="button" class="btn-text" data-go-career="${f}">${esc(T.careers.seeCareer)}${icon('i-arrow')}</button>` : ''}</div>`;
   }
+  /* ---------- 학교별 상세 (src/schools.json 에 학교가 있는 프로그램만) ---------- */
+  const TS = T.schools, SCH = D.schools || {};
+  const RKBY = D.rank ? Object.fromEntries([...D.rank.korea.map(u => [u.id, { ...u, kr: true }]), ...D.rank.overseas.map(u => [u.id, u])]) : {};
+  const scRank = (u, sub) => sub === 'qs' ? u.qs : (u.sub || {})[sub];
+  const scNum = r => { const m = /^=?(\d+)(?:-(\d+))?/.exec(r || ''); return m ? (m[2] ? (+m[1] + +m[2]) / 2 : +m[1]) : 1e9; };
+  const scShow = r => r ? `<bdi dir="ltr">#${esc(String(r).replace(/^=/, ''))}</bdi>` : esc(TS.noRank);
+  const scUni = s => D.lang === 'ko' ? s.ko : s.en;
+  // 대학 로고는 허가를 받은 학교만 logo 를 채운다 (data.json config.univLogos). 없으면 학교 약칭 이름표
+  const scMark = k => k.logo ? `<img src="${img('univ/' + k.logo)}" alt="" loading="lazy" decoding="async">` : `<span class="sc-abbr" lang="en" style="--c:${k.color}">${esc(k.abbr)}</span>`;
+  // 정원 {m: 의학, d: 치의학}. 의학만 있으면 숫자만, 치의학이 끼면 과정 이름을 붙인다
+  const scSeats = o => ['m', 'd'].filter(k => o[k] !== undefined).map(k => (o.d !== undefined ? TS[k === 'm' ? 'med' : 'dent'] + ' ' : '') + fmt(TS.seatsN, { n: o[k] })).join(' · ');
+  function scPanel(pid, s) {
+    const x = TS.items[s.id], S = SCH[pid], sub = s.basis;
+    const label = sub === 'qs' ? D.rank.editions.qs : `${D.rank.editions.qsSubject} · ${T.rank.subjects[sub]}`;
+    const cards = [...s.kr.map(k => RKBY[k]), { ...(RKBY[s.id] || s), me: true }].filter(Boolean).sort((a, b) => scNum(scRank(a, sub)) - scNum(scRank(b, sub)) || (a.me ? -1 : 1));
+    const list = (k, ic) => x[k] && x[k].length ? `<section class="sc-box"><h4>${icon(ic)}${esc(TS[k])}</h4><ul>${x[k].map(v => `<li>${esc(v)}</li>`).join('')}</ul></section>` : '';
+    const fact = (k, v, sm) => v ? `<div><dt>${esc(k)}</dt><dd>${esc(v)}${sm ? `<small>${esc(sm)}</small>` : ''}</dd></div>` : '';
+    return `<header class="sc-top"><h3>${esc(scUni(s))}<small lang="it">${esc(D.lang === 'ko' ? s.en + ' · ' + s.it : s.it)}</small></h3><p>${esc(x.place)}</p></header>
+      <dl class="sc-facts">${fact(TS.seatsNon, scSeats(s.seats.non), fmt(TS.seatsEu, { n: scSeats(s.seats.eu), y: s.seats.year }))}${fact(TS.tuition, x.tuition)}${fact(TS.krList, s.krList ? TS.krListYes : TS.krListNo, TS.krListSrc)}</dl>
+      <section class="sc-mat"><h4>${icon('i-doc')}${esc(TS.materials)}</h4><ul>${s.materials.map(m => `<li><a href="${esc(m.u)}" target="_blank" rel="noopener noreferrer"><span class="sc-k">${esc(TS.kinds[m.k])}</span><b lang="${m.l === 'IT' ? 'it' : 'en'}">${esc(m.t)}</b><em>${esc(m.f)} · ${esc(m.l)}</em>${icon('i-ext')}<span class="sr-only">${esc(TS.newTab)}</span></a></li>`).join('')}</ul></section>
+      <div class="sc-grid">${list('strengths', 'i-star')}${list('transport', 'i-train')}${list('environment', 'i-tree')}${list('housing', 'i-home')}</div>
+      <section class="sc-cmp"><h4>${esc(TS.compare)}</h4><p class="sc-sum">${esc(x.compare)}</p><p class="sc-basis">${esc(label)}</p>
+        <ol>${cards.map(c => `<li class="${c.me ? 'is-me' : ''}"><span class="sc-logo">${c.me ? `<b>${esc(x.short)}</b>` : `${scMark(S.kr[c.id])}`}</span><b>${esc(D.lang === 'ko' && c.ko ? c.ko : c.en)}</b><em>${scShow(scRank(c, sub))}</em>${c.qs && sub !== 'qs' ? `<small>${esc(T.rank.metrics.qs)} ${scShow(c.qs)}</small>` : ''}</li>`).join('')}</ol>
+        <p class="sc-note">${esc(TS.compareNote)}</p></section>
+      ${x.cautions && x.cautions.length ? `<section class="sc-warn"><h4>${icon('i-info')}${esc(TS.cautions)}</h4><ul>${x.cautions.map(v => `<li>${esc(v)}</li>`).join('')}</ul></section>` : ''}
+      <details class="sc-src"><summary>${esc(fmt(TS.sources, { d: S.checked }))}${icon('i-chev')}</summary><ul>${s.src.map(u => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></li>`).join('')}</ul></details>`;
+  }
+  function scBlock(p) {
+    const S = SCH[p.id]; if (!S || !TS) return '';
+    return `<section class="sc" data-pid="${p.id}"><p class="pm-h">${esc(TS.title)}</p><p class="sc-lead">${esc(fmt(TS.lead, { n: S.items.length }))}</p>
+      <div class="sc-tabs" role="tablist" aria-label="${esc(TS.title)}">${S.items.map((s, i) => `<button type="button" role="tab" id="sct-${s.id}" aria-controls="scPanel" aria-selected="${!i}" tabindex="${i ? -1 : 0}" data-sc="${s.id}">${esc(TS.items[s.id].short)}</button>`).join('')}</div>
+      <div class="sc-panel" id="scPanel" role="tabpanel" aria-labelledby="sct-${S.items[0].id}">${scPanel(p.id, S.items[0])}</div>
+      <details class="sc-com"><summary>${esc(TS.commonT)}${icon('i-chev')}</summary><dl>${TS.common.map(c => `<div><dt>${esc(c.t)}</dt><dd>${esc(c.d)}</dd></div>`).join('')}</dl></details></section>`;
+  }
+  function scSelect(btn, focus) {
+    const box = btn.closest('.sc'), S = SCH[box.dataset.pid], s = S.items.find(v => v.id === btn.dataset.sc);
+    $$('[role="tab"]', box).forEach(b => { const on = b === btn; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+    const pn = $('#scPanel'); pn.setAttribute('aria-labelledby', btn.id); pn.innerHTML = scPanel(box.dataset.pid, s);
+    pn.classList.remove('is-in'); void pn.offsetWidth; pn.classList.add('is-in');
+    const tl = btn.parentElement; tl.scrollTo({ left: btn.offsetLeft - (tl.clientWidth - btn.offsetWidth) / 2, behavior: REDUCE ? 'auto' : 'smooth' });
+    if (focus) btn.focus({ preventScroll: true });
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('.sc-tabs [role="tab"]'); if (b) scSelect(b); });
+  document.addEventListener('keydown', e => {
+    const b = e.target.closest && e.target.closest('.sc-tabs [role="tab"]'); if (!b) return;
+    const all = $$('[role="tab"]', b.parentElement), i = all.indexOf(b), nx = RTL ? -1 : 1;
+    const j = { ArrowRight: i + nx, ArrowLeft: i - nx, Home: 0, End: all.length - 1 }[e.key];
+    if (j === undefined) return;
+    e.preventDefault(); scSelect(all[(j + all.length) % all.length], true);
+  });
   function openProgram(id) {
     const p = PBYID[id], t = ptxt(id); if (!p) return;
     const st = T.programs.status[p.status];
     $('#programSheet').innerHTML = `
-      <div class="pm-hero"><img ${imgSet(p.img)} alt=""><button class="icon-btn pm-close js-close" aria-label="${esc(T.ui.close)}">${icon('i-close')}</button>
+      <div class="pm-x"><button class="icon-btn pm-close js-close" aria-label="${esc(T.ui.close)}">${icon('i-close')}</button></div>
+      <div class="pm-hero"><img ${imgSet(p.img)} alt="">
         <div class="pm-t"><p class="pcard-geo">${esc(T.routes.items[p.route].name)} · ${esc(countryNames(p))}</p><h2 id="dlgProgramT">${esc(t.title)}</h2></div></div>
       <div class="pm-body">
         <p class="pm-sum">${esc(t.summary)}</p>
         <ul class="pm-points">${t.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        ${scBlock(p)}
         <dl class="pm-grid">
           <div class="pm-cell"><dt>${esc(T.programs.who)}</dt><dd>${esc(t.who)}</dd></div>
           <div class="pm-cell"><dt>${esc(T.programs.duration)}</dt><dd>${esc(t.duration)}</dd></div>
@@ -508,12 +560,15 @@
         ${pmLinks(p)}
       </div>
       <div class="pm-act"><button class="btn btn-gold btn-lg js-consult-prog" data-id="${id}">${esc(T.programs.consult)}${icon('i-arrow')}</button><button class="icon-btn heart js-save" data-id="${id}" aria-pressed="${saved.includes(id)}" aria-label="${esc(T.programs.save)}">${icon('i-heart')}</button></div>`;
+    $('#dlgProgram').classList.toggle('modal-wide', !!SCH[id]);
+    $('#programSheet').scrollTop = 0;
     openDlg($('#dlgProgram'));
     if (history.replaceState) history.replaceState(null, '', '#p-' + id);
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('.js-detail'); if (b) { openProgram(b.dataset.id); return; }
-    const c = e.target.closest('.js-consult-prog'); if (c) { closeDlg($('#dlgProgram')); openConsult({ program: c.dataset.id }); }
+    const pc = e.target.closest('.pcard'); if (pc && !e.target.closest('button, a, label, input')) { openProgram(pc.dataset.id); return; }
+    const c = e.target.closest('.js-consult-prog'); if (c) { const st = $('.sc-tabs [aria-selected="true"]', $('#programSheet')); closeDlg($('#dlgProgram')); openConsult({ program: c.dataset.id, school: st ? st.dataset.sc : null }); }
   });
   $('#dlgProgram').addEventListener('close', () => { if (location.hash.startsWith('#p-') && history.replaceState) history.replaceState(null, '', location.pathname + location.search); });
 
@@ -754,7 +809,7 @@
   function openConsult(ctx = {}) {
     cContext = ctx;
     const lines = [];
-    if (ctx.program) lines.push('• ' + ptxt(ctx.program).title);
+    if (ctx.program) lines.push('• ' + ptxt(ctx.program).title + (ctx.school ? ' — ' + TS.items[ctx.school].short : ''));
     if (ctx.saved && saved.length) saved.forEach(id => lines.push('• ' + ptxt(id).title));
     const ds0 = store.get('vics.diag', null);
     if (ds0) { lines.push(diagSummary().split('\n').slice(1).join('\n')); const s = ds0.state; if (s.level && !cForm.level.value) cForm.level.value = s.level; const f = (s.fields || [])[0]; if (f && !cForm.field.value) cForm.field.value = f; }
@@ -793,7 +848,7 @@
     const fd = new FormData(cForm);
     const payload = {
       name: fd.get('name'), guardian: fd.get('guardian'), phone: fd.get('phone'), email: fd.get('email'), level: fd.get('level'), field: fd.get('field'), message: fd.get('message'),
-      lang: D.lang, page: location.href, program: cContext.program || null, saved: cContext.saved ? saved : [],
+      lang: D.lang, page: location.href, program: cContext.program || null, school: cContext.school || null, saved: cContext.saved ? saved : [],
       diag: fd.get('attach') ? (store.get('vics.diag', null) || null) : null, consent: true, at: new Date().toISOString()
     };
     const ep = (D.config || {}).inquiryEndpoint;

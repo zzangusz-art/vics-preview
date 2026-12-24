@@ -493,7 +493,7 @@
   const scNum = r => { const m = /^=?(\d+)(?:-(\d+))?/.exec(r || ''); return m ? (m[2] ? (+m[1] + +m[2]) / 2 : +m[1]) : 1e9; };
   const scShow = r => r ? `<bdi dir="ltr">#${esc(String(r).replace(/^=/, ''))}</bdi>` : esc(TS.noRank);
   const scUni = s => D.lang === 'ko' ? s.ko : s.en;
-  // 대학 로고는 허가를 받은 학교만 logo 를 채운다 (data.json config.univLogos). 없으면 학교 약칭 이름표
+  // 대학 엠블럼: data.json rankings.korea 의 logo. config.univLogos 에 없는 학교는 빌드 때 빠지고 약칭 이름표로 보인다
   const scMark = k => k.logo ? `<img src="${img('univ/' + k.logo)}" alt="" loading="lazy" decoding="async">` : `<span class="sc-abbr" lang="en" style="--c:${k.color}">${esc(k.abbr)}</span>`;
   // 정원 {m: 의학, d: 치의학}. 의학만 있으면 숫자만, 치의학이 끼면 과정 이름을 붙인다
   const scSeats = o => ['m', 'd'].filter(k => o[k] !== undefined).map(k => (o.d !== undefined ? TS[k === 'm' ? 'med' : 'dent'] + ' ' : '') + fmt(TS.seatsN, { n: o[k] })).join(' · ');
@@ -508,7 +508,7 @@
       <section class="sc-mat"><h4>${icon('i-doc')}${esc(TS.materials)}</h4><ul>${s.materials.map(m => `<li><a href="${esc(m.u)}" target="_blank" rel="noopener noreferrer"><span class="sc-k">${esc(TS.kinds[m.k])}</span><b lang="${m.l === 'IT' ? 'it' : 'en'}">${esc(m.t)}</b><em>${esc(m.f)} · ${esc(m.l)}</em>${icon('i-ext')}<span class="sr-only">${esc(TS.newTab)}</span></a></li>`).join('')}</ul></section>
       <div class="sc-grid">${list('strengths', 'i-star')}${list('transport', 'i-train')}${list('environment', 'i-tree')}${list('housing', 'i-home')}</div>
       <section class="sc-cmp"><h4>${esc(TS.compare)}</h4><p class="sc-sum">${esc(x.compare)}</p><p class="sc-basis">${esc(label)}</p>
-        <ol>${cards.map(c => `<li class="${c.me ? 'is-me' : ''}"><span class="sc-logo">${c.me ? `<b>${esc(x.short)}</b>` : `${scMark(S.kr[c.id])}`}</span><b>${esc(D.lang === 'ko' && c.ko ? c.ko : c.en)}</b><em>${scShow(scRank(c, sub))}</em>${c.qs && sub !== 'qs' ? `<small>${esc(T.rank.metrics.qs)} ${scShow(c.qs)}</small>` : ''}</li>`).join('')}</ol>
+        <ol>${cards.map((c, i) => `<li class="${c.me ? 'is-me' : ''}" style="--i:${i}"><span class="sc-logo">${c.me ? `<b>${esc(x.short)}</b>` : `${scMark(c)}`}</span><b>${esc(D.lang === 'ko' && c.ko ? c.ko : c.en)}</b><em>${scShow(scRank(c, sub))}</em>${c.qs && sub !== 'qs' ? `<small>${esc(T.rank.metrics.qs)} ${scShow(c.qs)}</small>` : ''}</li>`).join('')}</ol>
         <p class="sc-note">${esc(TS.compareNote)}</p></section>
       ${x.cautions && x.cautions.length ? `<section class="sc-warn"><h4>${icon('i-info')}${esc(TS.cautions)}</h4><ul>${x.cautions.map(v => `<li>${esc(v)}</li>`).join('')}</ul></section>` : ''}
       <details class="sc-src"><summary>${esc(fmt(TS.sources, { d: S.checked }))}${icon('i-chev')}</summary><ul>${s.src.map(u => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></li>`).join('')}</ul></details>`;
@@ -546,7 +546,7 @@
       <div class="pm-body">
         <p class="pm-sum">${esc(t.summary)}</p>
         <ul class="pm-points">${t.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-        ${scBlock(p)}
+        ${scBlock(p) || lvBlock(p)}
         <dl class="pm-grid">
           <div class="pm-cell"><dt>${esc(T.programs.who)}</dt><dd>${esc(t.who)}</dd></div>
           <div class="pm-cell"><dt>${esc(T.programs.duration)}</dt><dd>${esc(t.duration)}</dd></div>
@@ -893,11 +893,54 @@
     if (!rkState.sel || !os.some(x => x.u.id === rkState.sel)) rkState.sel = os.length ? os[0].u.id : rkState.sel;
     rkSelect(rkState.sel, !keepScroll);
   }
-  function rkNeighbors(u) {
-    const n = rkNum(rkVal(u)); if (n == null) return null;
-    const kr = RK.korea.map(k => ({ k, r: rkVal(k), n: rkNum(rkVal(k)) })).filter(x => x.n != null).sort((a, b) => a.n - b.n);
-    const above = kr.filter(x => x.n < n).slice(-1)[0], same = kr.filter(x => x.n === n), below = kr.find(x => x.n > n);
-    return { above, same, below, n };
+  // 순위 차이가 가장 작은 국내 대학 3곳 (그 기준에 순위가 있는 학교가 2곳뿐이면 2곳). 차이가 같으면 종합 순위가 더 가까운 쪽
+  function lvNear(u, metric, sub) {
+    const n = rkNum(rkVal(u, metric, sub)); if (n == null) return null;
+    const qs = rkNum(u.qs), qd = k => { const q = rkNum(k.qs); return qs == null && q == null ? 0 : qs == null || q == null ? 1e9 : Math.abs(q - qs); };
+    const kr = RK.korea.map(k => ({ k, r: rkVal(k, metric, sub), n: rkNum(rkVal(k, metric, sub)) })).filter(x => x.n != null)
+      .map(x => ({ ...x, d: Math.abs(x.n - n), q: qd(x.k) })).sort((a, b) => a.d - b.d || a.q - b.q).slice(0, 3);
+    if (!kr.length) return null;
+    const far = Math.max(kr[0].n / n, n / kr[0].n) >= 2;   // 가장 가까운 학교도 순위가 2배 넘게 벌어지면 '비슷한'이라고 하지 않는다
+    return { n, far, list: kr.sort((a, b) => a.n - b.n) };
+  }
+  function lvHtml(u, metric, sub) {
+    const nb = lvNear(u, metric, sub), L = TR.lv; if (!nb) return '';
+    const rel = x => x.n < nb.n ? ['up', L.higher] : x.n > nb.n ? ['down', L.lower] : ['same', TR.same];
+    return `<div class="lv-cmp"><p class="rk-cmp-h">${esc(nb.far ? L.nearest : L.similar)} · ${esc(rkLabel(metric, sub))}</p>${nb.far ? `<p class="lv-far">${esc(L.far)}</p>` : ''}
+      <ul class="lv-row">${nb.list.map((x, i) => { const [c, t] = rel(x); return `<li style="--i:${i}"><span class="sc-logo">${scMark(x.k)}</span><b>${esc(rkName(x.k))}</b><em>${scShow(x.r)}</em><small class="${c}">${esc(t)}</small></li>`; }).join('')}</ul>
+      <p class="lv-note">${esc(L.note)}</p></div>`;
+  }
+  // 과정 창 안: 이 과정의 해외 대학 이름을 누르면 바로 아래에 비교가 나온다
+  const F2S = { medicine: 'medicine', dentistry: 'dentistry', pharmacy: 'pharmacy', nursing: 'nursing', music: 'performingArts', art: 'artDesign', hospitality: 'hospitality' };
+  function lvMetric(u, p) {
+    for (const f of p.fields) { if (f === 'general' && u.qs) return ['qs', '']; if (F2S[f] && (u.sub || {})[F2S[f]]) return ['subject', F2S[f]]; }
+    return u.qs ? ['qs', ''] : u.the ? ['the', ''] : ['subject', Object.keys(u.sub || {})[0]];
+  }
+  function lvPanel(u, p) {
+    const [m, s] = lvMetric(u, p), r = rkVal(u, m, s);
+    return `<div class="lv-me"><p class="rk-card-cc">${esc(rkCC(u.cc))}${u.city ? ' · ' + esc(u.city) : ''}</p><p class="lv-t"><b>${esc(rkName(u))}</b><em>${scShow(r)}</em></p></div>${lvHtml(u, m, s)}`;
+  }
+  function lvBlock(p) {
+    const us = RK ? RK.overseas.filter(u => (u.programs || []).includes(p.id)) : []; if (!us.length) return '';
+    return `<section class="lv" data-pid="${p.id}"><p class="pm-h">${esc(TS.compare)}</p><p class="lv-lead">${esc(TR.lv.pickU)}</p>
+      <div class="lv-tabs" role="group" aria-label="${esc(TR.overseas)}">${us.map((u, i) => `<button type="button" data-lv="${u.id}" aria-pressed="${!i}">${esc(rkName(u))}</button>`).join('')}</div>
+      <div class="lv-panel" aria-live="polite">${lvPanel(us[0], p)}</div></section>`;
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-lv]'); if (!b) return;
+    const box = b.closest('.lv'), u = RK.overseas.find(x => x.id === b.dataset.lv);
+    $$('[data-lv]', box).forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('.lv-panel', box).innerHTML = lvPanel(u, PBYID[box.dataset.pid]);
+    const go = $('[data-go-rank]', box.parentElement); if (go) go.dataset.goRank = u.id;
+  });
+  // 휴대폰에서는 옆 카드 대신 아래에서 올라오는 창으로 보여 준다
+  const rkPhone = matchMedia('(max-width: 820px)');
+  function rkSheet() {
+    if (!rkPhone.matches) return;
+    $('#levelSheet').innerHTML = `<div class="pm-x"><button class="icon-btn pm-close js-close" aria-label="${esc(T.ui.close)}">${icon('i-close')}</button></div><div class="rk-card">${rkCardEl.innerHTML}</div>`;
+    const h = $('#levelSheet h3'); if (h) h.id = 'dlgLevelT';
+    $('#levelSheet').scrollTop = 0;
+    openDlg($('#dlgLevel'));
   }
   function rkSelect(id, scroll) {
     const u = RK.overseas.find(x => x.id === id) || (RK.unranked || []).find(x => x.id === id);
@@ -915,11 +958,10 @@
     if (!isUn) {
       html += `<dl class="rk-nums">${cell(TR.metrics.qs, u.qs, rkState.metric === 'qs')}${cell(TR.metrics.the, u.the, rkState.metric === 'the')}${subs.map(s => cell('QS ' + TR.subjects[s], u.sub[s], rkState.metric === 'subject' && rkState.sub === s)).join('')}</dl>`;
     } else html += `<p class="rk-sum">${esc(TR.notListed)}</p>`;
-    const nb = isUn ? null : rkNeighbors(u);
+    const nb = isUn ? null : lvNear(u);
     if (nb) {
-      const row = (cls, lab, x) => x ? `<li class="${cls}"><span>${esc(lab)}</span><b>${esc(rkName(x.k))}</b><em>#${esc(rkShow(x.r))}</em></li>` : '';
-      html += `<p class="rk-cmp-h">${esc(fmt(TR.cmpTitle, { metric: rkLabel() }))}</p><ul class="rk-cmp">${row('up', TR.above, nb.above)}${nb.same.map(s => row('up', TR.same, s)).join('')}<li class="me"><span>${esc(TR.this)}</span><b>${esc(u.en)}</b><em>#${esc(rkShow(rkVal(u)))}</em></li>${row('down', TR.below, nb.below)}</ul>`;
-      [nb.above, nb.below, ...nb.same].forEach(x => { if (x) { const k = $(`.rk-row[data-id="${x.k.id}"]`, rkList); if (k) k.classList.add('is-near'); } });
+      html += lvHtml(u);
+      nb.list.forEach(x => { const k = $(`.rk-row[data-id="${x.k.id}"]`, rkList); if (k) k.classList.add('is-near'); });
     } else if (!isUn) {
       html += `<p class="rk-sum">${esc(fmt(TR.noRank, { metric: rkLabel() }))}</p>`;
     }
@@ -941,8 +983,8 @@
       $$('[data-rk-cc]').forEach(x => x.setAttribute('aria-pressed', x === b));
       rkRender();
     }));
-    rkList.addEventListener('click', e => { const li = e.target.closest('.rk-row.is-os'); if (li) rkSelect(li.dataset.id, false); });
-    document.addEventListener('click', e => { const b = e.target.closest('[data-rk-open]'); if (b) { rkSelect(b.dataset.rkOpen, true); rkCardEl.scrollIntoView({ block: 'nearest', behavior: REDUCE ? 'auto' : 'smooth' }); } });
+    rkList.addEventListener('click', e => { const li = e.target.closest('.rk-row.is-os'); if (li) { rkSelect(li.dataset.id, false); rkSheet(); } });
+    document.addEventListener('click', e => { const b = e.target.closest('[data-rk-open]'); if (b) { rkSelect(b.dataset.rkOpen, true); if (rkPhone.matches) rkSheet(); else rkCardEl.scrollIntoView({ block: 'nearest', behavior: REDUCE ? 'auto' : 'smooth' }); } });
     rkRender(true);
   }
   // 프로그램 모달 → 랭킹·진로로 이동
@@ -978,8 +1020,8 @@
   document.addEventListener('click', e => {
     const r = e.target.closest('[data-go-rank]'), c = e.target.closest('[data-go-career]');
     if (!r && !c) return;
-    const d = e.target.closest('dialog'); if (d) closeDlg(d);
-    setTimeout(() => r ? goRank(r.dataset.goRank) : goCareer(c.dataset.goCareer), d ? 380 : 0);
+    const ds = $$('dialog[open]'); ds.forEach(closeDlg);   // 비교 창 위에 과정 창이 겹쳐 있을 수 있어 모두 닫고 이동한다
+    setTimeout(() => r ? goRank(r.dataset.goRank) : goCareer(c.dataset.goCareer), ds.length ? 380 : 0);
   });
 
   /* ---------- 제휴 문의 드로어 (에이전트 · 교육기관 · 단체) ---------- */

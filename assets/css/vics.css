@@ -369,15 +369,26 @@ html[data-lang="ko"] .hero-h1 { max-width: none; }
 .rk-nums dd { margin: 2px 0 0; font-size: 20px; font-weight: 900; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .rk-nums dd.none { font-size: 13px; font-weight: 500; color: rgba(243, 238, 228, .55); padding-top: 6px; }
 .rk-cmp-h { font-size: 12px; font-weight: 700; letter-spacing: .1em; color: var(--gold-2); }
-.rk-cmp { display: grid; gap: 6px; }
-.rk-cmp li { display: grid; grid-template-columns: 72px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .05); font-size: 14px; }
-.rk-cmp li span { font-size: 11.5px; color: rgba(243, 238, 228, .6); }
-.rk-cmp li em { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; }
-.rk-cmp li.me { background: var(--gold); color: var(--ink); font-weight: 800; }
-.rk-cmp li.me span { color: rgba(11, 22, 38, .7); }
 .rk-tagline { font-size: 12.5px; padding: 8px 12px; border-radius: 10px; background: rgba(255, 255, 255, .08); color: rgba(243, 238, 228, .82); }
 .rk-tagline.is-met { background: rgba(201, 162, 39, .16); color: var(--gold-2); }
 .rk-other span { color: rgba(243, 238, 228, .55); font-size: 12px; }
+/* 국내 대학 엠블럼 비교: 해외 대학을 누르면 가까운 국내 대학 2~3곳이 차례로 떠오른다 */
+.lv-cmp { display: grid; gap: 10px; }
+.lv-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.lv-row li { display: grid; justify-items: center; align-content: start; gap: 3px; padding: 12px 8px 14px; border-radius: 18px; text-align: center; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14); }
+.lv-row .sc-logo { max-width: none; height: 96px; padding: 10px; margin-bottom: 7px; border-radius: 12px; }
+.lv-row .sc-logo img { max-height: 76px; }
+.lv-row b { font-size: 14px; line-height: 1.3; }
+.lv-row em { font-style: normal; font-size: 20px; font-weight: 900; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.lv-row small { font-size: 11.5px; color: rgba(243, 238, 228, .74); }
+.lv-row small::before { content: "="; margin-inline-end: 4px; font-size: 10px; color: var(--gold-2); }
+.lv-row small.up::before { content: "▲"; }
+.lv-row small.down::before { content: "▼"; }
+.lv-far { font-size: 13px; line-height: 1.55; color: var(--gold-2); }
+.lv-note { font-size: 11.5px; line-height: 1.6; color: rgba(243, 238, 228, .66); }
+@keyframes emPop { 0% { opacity: 0; transform: translateY(18px) scale(.72); } 62% { opacity: 1; transform: translateY(-3px) scale(1.05); } 100% { opacity: 1; transform: none; } }
+.lv-row li, .sc-panel.is-in .sc-cmp li { animation: emPop .5s var(--ease-out) both; animation-delay: calc(80ms + var(--i, 0) * 90ms); }
+.rk-hint { display: none; }
 .rk-sum { font-size: 14.5px; line-height: 1.7; color: rgba(243, 238, 228, .88); }
 .rk-other { display: grid; gap: 6px; font-size: 13px; color: rgba(243, 238, 228, .82); }
 .rk-other li { padding-inline-start: 14px; position: relative; }
@@ -702,6 +713,22 @@ html[data-lang="ko"] .hero-h1 { max-width: none; }
 .pm-links-n { font-weight: 500; color: var(--muted); font-size: 12.5px; }
 .pm-act { display: flex; flex-wrap: wrap; gap: 10px; position: sticky; bottom: 0; z-index: 4; padding: 14px 28px 20px; background: linear-gradient(0deg, var(--paper) 70%, rgba(248, 245, 239, 0)); }
 .pm-act .heart { border: 1px solid var(--line); width: 48px; height: 48px; border-radius: 50%; }
+
+/* 과정 창 안의 해외 대학 → 국내 대학 비교 */
+.lv { display: grid; gap: 12px; min-width: 0; }
+.lv .pm-h { margin-bottom: 0; }
+.lv-lead { font-size: 14px; color: var(--muted); line-height: 1.6; margin-top: -6px; }
+.lv-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.lv-tabs button { min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 14px; font-weight: 600; line-height: 1.25; transition: background-color .2s, color .2s, border-color .2s; }
+.lv-tabs button:hover { border-color: var(--navy); }
+.lv-tabs button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ivory); }
+.lv-panel { display: grid; gap: 14px; padding: 20px; border-radius: 20px; color: var(--ivory); background: radial-gradient(120% 80% at 100% 0%, rgba(201, 162, 39, .2), rgba(201, 162, 39, 0) 55%), linear-gradient(160deg, var(--navy), var(--ink)); }
+.lv-t { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-top: 4px; font-size: 19px; line-height: 1.3; }
+.lv-t em { font-style: normal; font-weight: 900; font-size: 22px; color: var(--gold-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* 휴대폰: 순위표에서 누르면 아래에서 올라오는 비교 창 */
+.modal-level { width: min(560px, calc(100vw - 24px)); background: var(--ink); }
+.modal-level .rk-card { position: static; border-radius: 0; box-shadow: none; min-height: 0; padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); }
+.modal-level .rk-card > :first-child, .modal-level .rk-card h3 { padding-inline-end: 52px; }
 
 /* ---------- 학교별 상세 (프로그램 창 안) ---------- */
 .pcard { cursor: pointer; }
@@ -1107,13 +1134,23 @@ kbd { font-family: inherit; font-size: 11px; padding: 3px 7px; border-radius: 6p
   .rk-cc::-webkit-scrollbar { display: none; }
   .rk-chip { flex: none; height: 40px; }
   .rk-main { grid-template-columns: 1fr; }
-  .rk-card { position: relative; top: auto; order: -1; padding: 18px; min-height: 0; gap: 12px; border-radius: 20px; }
+  .rk-main > .rk-card { display: none; }   /* 목록에서 누르면 비교 창(#dlgLevel)으로 연다 */
+  .rk-hint { display: block; padding: 12px 16px; font-size: 13px; line-height: 1.55; color: var(--gold-ink); background: rgba(201, 162, 39, .1); border-bottom: 1px solid var(--line); }
+  .rk-card { gap: 14px; }
+  .lv-panel { padding: 16px 14px; }
+  .lv-row { gap: 7px; }
+  .lv-row li { padding: 7px 6px 12px; border-radius: 15px; }
+  .lv-row .sc-logo { height: 84px; padding: 8px; border-radius: 10px; margin-bottom: 6px; }
+  .lv-row .sc-logo img { max-height: 68px; }
+  .lv-row b { font-size: 13px; }
+  html:not([lang="ko"]) .lv-row b { font-size: clamp(9.5px, 2.95vw, 13px); letter-spacing: -.01em; }   /* 영문 교명이 낱말 중간에서 끊기지 않게 */
+  .lv-row em { font-size: 16px; }
+  .lv-row small { font-size: 11px; line-height: 1.3; }
   .rk-card h3 { font-size: 21px; }
   .rk-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .rk-nums div { padding: 9px 10px; border-radius: 12px; }
   .rk-nums dt { font-size: 10.5px; line-height: 1.3; }
   .rk-nums dd { font-size: 16px; }
-  .rk-cmp li { grid-template-columns: 58px 1fr auto; gap: 8px; padding: 8px 10px; font-size: 13.5px; }
   .rk-progs button { min-height: 40px; padding: 8px 12px; font-size: 12.5px; }
   .rk-list { max-height: 420px; }
   .rk-in { grid-template-columns: 64px minmax(0, 1fr) 56px; gap: 8px; padding: 8px 10px; }

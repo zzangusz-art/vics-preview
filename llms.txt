@@ -274,32 +274,32 @@ Use this table when you are not sure how good an overseas university is. We plac
 - Glion Institute of Higher Education (CH, reference only): QS Hospitality & leisure 3
 - Sant Pol Hospitality & Culinary Business School (ES, reference only): QS Hospitality & leisure 14
 ### Korea
-- Seoul National University (서울대): QS 38, THE 56, QS Medicine 36, QS Pharmacy 34, QS Nursing 51-100, QS Dentistry 51-150, QS Art & design 39, QS Performing arts & music 51-100
+- Seoul National University (서울대): QS 38, THE 56, QS Medicine 36, QS Dentistry 51-150, QS Pharmacy 34, QS Performing arts & music 51-100, QS Art & design 39, QS Nursing 51-100
 - KAIST (KAIST): QS 65, THE 64
-- Yonsei University (연세대): QS 42, THE 80, QS Medicine =70, QS Pharmacy =78, QS Nursing =33, QS Dentistry 43
-- Korea University (고려대): QS =52, THE 128, QS Medicine =129, QS Pharmacy 101-150, QS Nursing 101-150
-- POSTECH (POSTECH): QS 106, THE =143
-- Sungkyunkwan University (성균관대): QS 108, THE 68, QS Medicine 155, QS Pharmacy 101-150
-- Hanyang University (한양대): QS 155, THE =296, QS Medicine 251-300, QS Hospitality & leisure 51-100
-- Kyung Hee University (경희대): QS =309, THE =237, QS Medicine 351-400, QS Nursing 101-150, QS Hospitality & leisure 40
-- Ewha Womans University (이화여대): QS =488, THE 501-550, QS Nursing 51-100, QS Art & design 101-150, QS Performing arts & music 101-150
+- Yonsei University (연세대): QS 42, THE 80, QS Medicine =70, QS Dentistry 43, QS Pharmacy =78, QS Art & design =64, QS Hospitality & leisure 101-150, QS Nursing =33
+- Korea University (고려대): QS =52, THE 128, QS Medicine =129, QS Pharmacy 101-150, QS Art & design 101-150, QS Nursing 101-150
+- POSTECH (POSTECH): QS 106, THE =143, QS Medicine 451-500
+- Sungkyunkwan University (성균관대): QS 108, THE 68, QS Medicine 155, QS Pharmacy 101-150, QS Art & design 201-300
+- Hanyang University (한양대): QS 155, THE =296, QS Medicine 251-300, QS Pharmacy 101-150, QS Performing arts & music 101-150, QS Art & design 201-300, QS Hospitality & leisure 51-100
+- Kyung Hee University (경희대): QS =309, THE =237, QS Medicine 351-400, QS Pharmacy 251-300, QS Hospitality & leisure 40, QS Nursing 101-150
+- Ewha Womans University (이화여대): QS =488, THE 501-550, QS Medicine 401-450, QS Performing arts & music 101-150, QS Art & design 101-150, QS Nursing 51-100
 - Sogang University (서강대): QS =494, THE 801-1000
-- Chung-Ang University (중앙대): QS =432, THE 401-450, QS Pharmacy 301-350
-- Pusan National University (부산대): QS =449, THE 551-600
-- Kyungpook National University (경북대): QS =481, THE 501-550
+- Chung-Ang University (중앙대): QS =432, THE 401-450, QS Medicine 551-600, QS Pharmacy 301-350, QS Art & design 151-200, QS Nursing 51-100
+- Pusan National University (부산대): QS =449, THE 551-600, QS Medicine 601-650, QS Pharmacy 251-300
+- Kyungpook National University (경북대): QS =481, THE 501-550, QS Medicine 601-650
 - UNIST (UNIST): QS 299, THE =281
-- Konkuk University (건국대): QS =683, THE 601-650
-- Dongguk University (동국대): QS 520
-- Ajou University (아주대): QS =570, THE 451-500
-- Inha University (인하대): QS =555, THE 701-800
+- Konkuk University (건국대): QS =683, THE 601-650, QS Medicine 701-850
+- Dongguk University (동국대): QS 520, QS Medicine 701-850, QS Pharmacy 351-400
+- Ajou University (아주대): QS =570, THE 451-500, QS Medicine 401-450, QS Pharmacy 301-350, QS Nursing 101-150
+- Inha University (인하대): QS =555, THE 701-800, QS Medicine 601-650
 - Hankuk University of Foreign Studies (한국외대): QS =620
-- Sejong University (세종대): QS =398, THE =281, QS Hospitality & leisure 37
-- Chonnam National University (전남대): QS 781-790, THE 601-650
-- Chungnam National University (충남대): QS 801-850, THE 1001-1200
-- The Catholic University of Korea (가톨릭대): QS =652, THE 501-550, QS Medicine 251-300
+- Sejong University (세종대): QS =398, THE =281, QS Medicine 701-850, QS Hospitality & leisure 37
+- Chonnam National University (전남대): QS 781-790, THE 601-650, QS Medicine 701-850
+- Chungnam National University (충남대): QS 801-850, THE 1001-1200, QS Medicine 701-850
+- The Catholic University of Korea (가톨릭대): QS =652, THE 501-550, QS Medicine 251-300, QS Pharmacy 301-350, QS Nursing 51-100
 - University of Ulsan (울산대): QS 851-900, THE 501-550, QS Medicine 301-350
 - Hongik University (홍익대): QS 1401+, QS Art & design =48
-- Korea National University of Arts (한국예술종합학교): QS Art & design 101-150, QS Performing arts & music =21
+- Korea National University of Arts (한국예술종합학교): QS Performing arts & music =21, QS Art & design 101-150
 - Kookmin University (국민대): QS 1001-1200, THE 1401-1600, QS Art & design 101-150
 ### Not in QS/THE 2027 overall tables
 - St. George's University (GD)

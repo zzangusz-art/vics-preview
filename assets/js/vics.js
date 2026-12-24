@@ -1,6 +1,6 @@
 /* =========================================================
    VCIS — 인터랙션
-   히어로 스크롤 시퀀스 · 필터/스켈레톤 · 모달/드로어 · 진단 추천 · 검색 · 비교 · 관심 목록 · 상담 폼 · 토스트
+   히어로 스크롤 시퀀스 · 필터 · 모달/드로어 · 진단 추천 · 검색 · 비교 · 관심 목록 · 상담 폼 · 토스트
    외부 라이브러리 없음
    ========================================================= */
 (() => {
@@ -51,17 +51,23 @@
 
   /* ---------- 다이얼로그 (모달·드로어·팔레트) ---------- */
   const lastFocus = new WeakMap();
+  let dlgZ = 0;   // 창이 열린 차례
   function openDlg(d) {
-    if (!d || d.open) return;
-    lastFocus.set(d, document.activeElement);
-    d.classList.remove('is-closing');
+    if (!d) return;
+    clearTimeout(d.vsT); d.classList.remove('is-closing');   // 닫히는 중에 다시 부르면 닫기를 거둔다
+    if (d.open) {
+      if (!$$('dialog[open]').some(x => x.dlgN > d.dlgN)) return;
+      d.close();   // 다른 창에 가려 있으면 맨 앞으로 다시 올린다
+    } else lastFocus.set(d, document.activeElement);
+    d.dlgN = ++dlgZ;
     d.showModal();
+    const s = $('.sheet-in', d); if (s) s.scrollTop = 0;   // 닫혀 있을 때는 되돌릴 수 없어서, 연 다음 맨 위로 올린다
     document.documentElement.style.overflow = 'hidden';
   }
   function closeDlg(d) {
     if (!d || !d.open || d.classList.contains('is-closing')) return;
     d.classList.add('is-closing');
-    setTimeout(() => {
+    d.vsT = setTimeout(() => {
       d.classList.remove('is-closing'); d.close();
       if (!$$('dialog[open]').length) document.documentElement.style.overflow = '';
       const f = lastFocus.get(d); if (f && f.focus) f.focus({ preventScroll: true });
@@ -115,6 +121,26 @@
   $$('.js-menu-open').forEach(b => b.addEventListener('click', () => openDlg($('#dlgMenu'))));
   $$('.js-close-nav').forEach(a => a.addEventListener('click', () => closeDlg($('#dlgMenu'))));
 
+  // 첫 화면이 다 뜬 뒤 한가할 때 부른다. 파일 하나가 응답하지 않아도 8초 뒤에는 부른다
+  const whenLoaded = fn => {
+    let done = false;
+    const go = () => { if (done) return; done = true; window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200); };
+    if (document.readyState === 'complete') go(); else { addEventListener('load', go, { once: true }); setTimeout(go, 8000); }
+  };
+
+  // 아래쪽 섹션 배치 미루기(.cv)를 끈다: 이 페이지 글자에 필요한 글꼴을 먼저 받아 두고 한 번에. 누르거나 키를 치면 바로 끈다(이동할 자리가 정확해야 하므로)
+  const cvOff = () => { document.documentElement.classList.remove('cv'); removeEventListener('pointerdown', cvOff, true); removeEventListener('keydown', cvOff, true); };
+  if (document.documentElement.classList.contains('cv')) {
+    addEventListener('pointerdown', cvOff, true); addEventListener('keydown', cvOff, true);
+    whenLoaded(() => {
+      const fam = getComputedStyle(document.body).fontFamily, text = [...new Set(document.body.textContent)].join('');
+      Promise.race([Promise.all([400, 500, 700, 900].map(w => document.fonts.load(`${w} 16px ${fam}`, text))), new Promise(r => setTimeout(r, 6000))]).catch(() => { }).then(cvOff);
+    });
+  }
+  // 보던 자리를 적어 둔다: 새로고침하거나 되돌아왔을 때 중간부터 보게 되면 template.html 이 .cv 를 켜지 않는다(켜면 다른 섹션에 서게 된다)
+  const keepY = () => { try { sessionStorage.setItem('vics.y:' + location.pathname, Math.round(scrollY)); } catch { } };
+  addEventListener('pagehide', keepY); document.addEventListener('visibilitychange', keepY);
+
   /* ---------- 히어로: 영상 선택 + 스크롤 시퀀스 ---------- */
   const hero = $('.hero'), video = $('#heroVideo'), media = $('#heroMedia');
   const vidToggle = $('#vidToggle');
@@ -124,15 +150,14 @@
     const portrait = innerWidth < 821 && innerHeight > innerWidth;
     const conn = navigator.connection || {};
     const slow = conn.saveData || /(^|-)2g|3g/.test(conn.effectiveType || '');
-    const big = Math.max(screen.width, screen.height) * (devicePixelRatio || 1) >= 2600 && innerWidth >= 1280 && !slow;
+    // 4K(18MB)는 정말 큰 화면이면서 회선 · 기기가 넉넉할 때만
+    const big = innerWidth * (devicePixelRatio || 1) >= 3200 && !slow && (conn.downlink ?? 10) >= 10 && (navigator.deviceMemory ?? 8) >= 8;
     const mode = portrait ? 'portrait' : big ? '4k' : 'hd';
     if (mode === vMode) return;
     const t = video.currentTime || 0;
     const src = video.dataset['src' + (mode === '4k' ? '4k' : mode === 'hd' ? 'Hd' : 'Portrait')];
     if (portrait) video.poster = video.dataset.posterPortrait;
     vMode = mode;
-    // HTML <source media>로 브라우저가 이미 맞는 파일을 골랐으면 다시 받지 않음
-    if (video.currentSrc && video.currentSrc.endsWith(src.split('/').pop())) return;
     video.innerHTML = `<source src="${src}" type="video/mp4">`;
     video.load();
     if (t) video.currentTime = t;
@@ -147,11 +172,15 @@
     // 데이터 절약 모드: 자동 재생하지 않음 (포스터만, 재생 버튼으로 시작)
     if ((navigator.connection || {}).saveData) userPaused = true;
     if (REDUCE || userPaused) { video.removeAttribute('autoplay'); video.pause(); }
-    pickVideo();
-    let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(pickVideo, 300); });
+    if (innerWidth < 821 && innerHeight > innerWidth) video.poster = video.dataset.posterPortrait;
+    // 영상(5~7MB)은 첫 화면과 글꼴이 다 뜬 뒤에 받는다. 그때까지는 첫 장면 그림이 보인다
+    let vidOn = false, vis = false, ready = false;
+    const vidStart = () => { if (vidOn) return; vidOn = true; pickVideo(); };
+    whenLoaded(() => { ready = true; if (vis) vidStart(); });
+    let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (vidOn && vis) pickVideo(); }, 300); });
     video.addEventListener('play', setVidBtn); video.addEventListener('pause', setVidBtn);
-    vidToggle.addEventListener('click', () => { if (video.paused) { userPaused = false; video.play().catch(() => { }); } else { userPaused = true; video.pause(); } });
-    new IntersectionObserver(([en]) => { if (en.isIntersecting) { if (!userPaused) video.play().catch(() => { }); } else video.pause(); }, { threshold: 0.05 }).observe(media);
+    vidToggle.addEventListener('click', () => { vidStart(); if (video.paused) { userPaused = false; video.play().catch(() => { }); } else { userPaused = true; video.pause(); } });
+    new IntersectionObserver(([en]) => { vis = en.isIntersecting; if (!vis) { video.pause(); return; } if (vidOn) pickVideo(); else if (ready) vidStart(); if (!userPaused) video.play().catch(() => { }); }, { threshold: 0.05 }).observe(media);
     setVidBtn();
   }
   const hEls = {
@@ -216,6 +245,12 @@
     bgIO.unobserve(el);
   }), { rootMargin: '120% 0px' });
   $$('.lazy-bg').forEach(el => bgIO.observe(el));
+  // 아래쪽 그림은 첫 화면이 뜬 뒤 네 장씩 미리 받아 둔다(데이터 절약 모드 제외). 빨리 내려도 빈 칸이 보이지 않게
+  if (!(navigator.connection || {}).saveData) whenLoaded(() => {
+    const list = $$('main img[loading="lazy"], section img[loading="lazy"]').filter(im => !im.complete && !im.closest('.lw-tile'));
+    const next = () => { const im = list.shift(); if (!im) return; im.addEventListener('load', next, { once: true }); im.addEventListener('error', next, { once: true }); im.loading = 'eager'; };
+    for (let i = 0; i < 4; i++) next();
+  });
   toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: REDUCE ? 'auto' : 'smooth' }));
 
   /* ---------- 기관 슬라이더: 나라 이름 현지화 · 유형 필터 · 멈춤 ---------- */
@@ -259,7 +294,7 @@
     if (!en.isIntersecting) return;
     en.target.classList.add('is-in'); io.unobserve(en.target);
     $$('[data-count]', en.target).forEach(countUp);
-  }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  }), { rootMargin: '0px 0px -4% 0px' });
   $$('.reveal').forEach((el, i) => { el.style.setProperty('--d', ((i % 4) * 0.06) + 's'); io.observe(el); });
   $$('.net-stats [data-count]').forEach(el => el.textContent = '0');
 
@@ -349,8 +384,7 @@
     $$('.pf-row').forEach(row => { const g = row.dataset.group; $$('.fchip', row).forEach(b => b.setAttribute('aria-pressed', F[g].has(b.dataset.v))); });
     $('#pOnline').checked = F.online; $('#pq').value = F.q;
   }
-  let skelTimer;
-  function applyFilters(withSkeleton = true) {
+  function applyFilters() {
     syncChips();
     const sort = $('#psort').value;
     const durOrder = { short: 0, mid: 1, year: 2, long: 3 };
@@ -360,20 +394,10 @@
       if (sort === 'dur') return (durOrder[a.dataset.dur] - durOrder[b.dataset.dur]) || (+a.dataset.order - +b.dataset.order);
       return +a.dataset.order - +b.dataset.order;
     });
-    const render = () => {
-      $$('.skel', grid).forEach(s => s.remove());
-      sorted.forEach(c => { grid.appendChild(c); c.hidden = !vis.includes(c); c.classList.add('is-in'); });
-      visList = sorted.filter(c => vis.includes(c)); shown = PAGE; paginate();
-      pempty.hidden = vis.length > 0;
-      pcount.textContent = fmt(pcount.dataset.tpl, { n: vis.length });
-    };
-    clearTimeout(skelTimer);
-    if (!withSkeleton || REDUCE) return render();
-    cards.forEach(c => c.hidden = true); $$('.skel', grid).forEach(s => s.remove()); pmore.hidden = true;
-    const n = Math.min(Math.max(vis.length, 1), 6);
-    for (let i = 0; i < n; i++) { const s = document.createElement('div'); s.className = 'skel'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<i class="s-img"></i><div class="s-pad"><i class="s-l1"></i><i class="s-l2"></i><i class="s-l3"></i><i class="s-l4"></i></div>'; grid.appendChild(s); }
-    pcount.textContent = T.ui.loading + '…';
-    skelTimer = setTimeout(render, 380);
+    sorted.forEach(c => { grid.appendChild(c); c.hidden = !vis.includes(c); c.classList.add('is-in'); });
+    visList = sorted.filter(c => vis.includes(c)); shown = PAGE; paginate();
+    pempty.hidden = vis.length > 0;
+    pcount.textContent = fmt(pcount.dataset.tpl, { n: vis.length });
   }
   $$('.pf-row .fchip').forEach(b => b.addEventListener('click', () => {
     const g = b.closest('.pf-row').dataset.group, v = b.dataset.v;
@@ -501,6 +525,8 @@
     const x = TS.items[s.id], S = SCH[pid], sub = s.basis;
     const label = sub === 'qs' ? D.rank.editions.qs : `${D.rank.editions.qsSubject} · ${T.rank.subjects[sub]}`;
     const cards = [...s.kr.map(k => RKBY[k]), { ...(RKBY[s.id] || s), me: true }].filter(Boolean).sort((a, b) => scNum(scRank(a, sub)) - scNum(scRank(b, sub)) || (a.me ? -1 : 1));
+    const subs = [...new Set(PBYID[pid].fields.map(f => F2S[f]).filter(Boolean))], rk = u => rkNum((u.sub || {})[subs[0]]) ?? rkNum(u.qs) ?? 0, me = rk({ ...s, ...(RKBY[s.id] || {}) });
+    const key = vsKey(s, s.kr.map(id => RKBY[id]).filter(Boolean).sort((a, b) => Math.abs(rk(a) - me) - Math.abs(rk(b) - me)), subs);   // 순위가 가까운 곳부터: 휴대폰 비교 창은 앞의 두 곳만 싣는다
     const list = (k, ic) => x[k] && x[k].length ? `<section class="sc-box"><h4>${icon(ic)}${esc(TS[k])}</h4><ul>${x[k].map(v => `<li>${esc(v)}</li>`).join('')}</ul></section>` : '';
     const fact = (k, v, sm) => v ? `<div><dt>${esc(k)}</dt><dd>${esc(v)}${sm ? `<small>${esc(sm)}</small>` : ''}</dd></div>` : '';
     return `<header class="sc-top"><h3>${esc(scUni(s))}<small lang="it">${esc(D.lang === 'ko' ? s.en + ' · ' + s.it : s.it)}</small></h3><p>${esc(x.place)}</p></header>
@@ -508,7 +534,8 @@
       <section class="sc-mat"><h4>${icon('i-doc')}${esc(TS.materials)}</h4><ul>${s.materials.map(m => `<li><a href="${esc(m.u)}" target="_blank" rel="noopener noreferrer"><span class="sc-k">${esc(TS.kinds[m.k])}</span><b lang="${m.l === 'IT' ? 'it' : 'en'}">${esc(m.t)}</b><em>${esc(m.f)} · ${esc(m.l)}</em>${icon('i-ext')}<span class="sr-only">${esc(TS.newTab)}</span></a></li>`).join('')}</ul></section>
       <div class="sc-grid">${list('strengths', 'i-star')}${list('transport', 'i-train')}${list('environment', 'i-tree')}${list('housing', 'i-home')}</div>
       <section class="sc-cmp"><h4>${esc(TS.compare)}</h4><p class="sc-sum">${esc(x.compare)}</p><p class="sc-basis">${esc(label)}</p>
-        <ol>${cards.map((c, i) => `<li class="${c.me ? 'is-me' : ''}" style="--i:${i}"><span class="sc-logo">${c.me ? `<b>${esc(x.short)}</b>` : `${scMark(c)}`}</span><b>${esc(D.lang === 'ko' && c.ko ? c.ko : c.en)}</b><em>${scShow(scRank(c, sub))}</em>${c.qs && sub !== 'qs' ? `<small>${esc(T.rank.metrics.qs)} ${scShow(c.qs)}</small>` : ''}</li>`).join('')}</ol>
+        <ol>${cards.map((c, i) => `<li class="${c.me ? 'is-me' : ''}" style="--i:${i}"${c.me ? '' : ` data-vs="${key}" data-k="${c.id}"`}><span class="sc-logo">${c.me ? `<b>${esc(x.short)}</b>` : `${scMark(c)}`}</span><b>${esc(D.lang === 'ko' && c.ko ? c.ko : c.en)}</b><em>${scShow(scRank(c, sub))}</em>${c.qs && sub !== 'qs' ? `<small>${esc(T.rank.metrics.qs)} ${scShow(c.qs)}</small>` : ''}</li>`).join('')}</ol>
+        ${vsOpenBtn(key)}
         <p class="sc-note">${esc(TS.compareNote)}</p></section>
       ${x.cautions && x.cautions.length ? `<section class="sc-warn"><h4>${icon('i-info')}${esc(TS.cautions)}</h4><ul>${x.cautions.map(v => `<li>${esc(v)}</li>`).join('')}</ul></section>` : ''}
       <details class="sc-src"><summary>${esc(fmt(TS.sources, { d: S.checked }))}${icon('i-chev')}</summary><ul>${s.src.map(u => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></li>`).join('')}</ul></details>`;
@@ -547,6 +574,7 @@
         <p class="pm-sum">${esc(t.summary)}</p>
         <ul class="pm-points">${t.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         ${scBlock(p) || lvBlock(p)}
+        ${vsBlock(p)}
         <dl class="pm-grid">
           <div class="pm-cell"><dt>${esc(T.programs.who)}</dt><dd>${esc(t.who)}</dd></div>
           <div class="pm-cell"><dt>${esc(T.programs.duration)}</dt><dd>${esc(t.duration)}</dd></div>
@@ -570,7 +598,7 @@
     const pc = e.target.closest('.pcard'); if (pc && !e.target.closest('button, a, label, input')) { openProgram(pc.dataset.id); return; }
     const c = e.target.closest('.js-consult-prog'); if (c) { const st = $('.sc-tabs [aria-selected="true"]', $('#programSheet')); closeDlg($('#dlgProgram')); openConsult({ program: c.dataset.id, school: st ? st.dataset.sc : null }); }
   });
-  $('#dlgProgram').addEventListener('close', () => { if (location.hash.startsWith('#p-') && history.replaceState) history.replaceState(null, '', location.pathname + location.search); });
+  $('#dlgProgram').addEventListener('close', () => { if (!$('#dlgProgram').open && location.hash.startsWith('#p-') && history.replaceState) history.replaceState(null, '', location.pathname + location.search); });
 
   /* ---------- 전공 드로어 ---------- */
   function openField(fid) {
@@ -901,13 +929,15 @@
       .map(x => ({ ...x, d: Math.abs(x.n - n), q: qd(x.k) })).sort((a, b) => a.d - b.d || a.q - b.q).slice(0, 3);
     if (!kr.length) return null;
     const far = Math.max(kr[0].n / n, n / kr[0].n) >= 2;   // 가장 가까운 학교도 순위가 2배 넘게 벌어지면 '비슷한'이라고 하지 않는다
-    return { n, far, list: kr.sort((a, b) => a.n - b.n) };
+    return { n, far, near: kr.map(x => x.k), list: kr.sort((a, b) => a.n - b.n) };
   }
   function lvHtml(u, metric, sub) {
     const nb = lvNear(u, metric, sub), L = TR.lv; if (!nb) return '';
+    const key = vsKey(u, nb.near, Object.keys(u.sub || {}));
     const rel = x => x.n < nb.n ? ['up', L.higher] : x.n > nb.n ? ['down', L.lower] : ['same', TR.same];
     return `<div class="lv-cmp"><p class="rk-cmp-h">${esc(nb.far ? L.nearest : L.similar)} · ${esc(rkLabel(metric, sub))}</p>${nb.far ? `<p class="lv-far">${esc(L.far)}</p>` : ''}
-      <ul class="lv-row">${nb.list.map((x, i) => { const [c, t] = rel(x); return `<li style="--i:${i}"><span class="sc-logo">${scMark(x.k)}</span><b>${esc(rkName(x.k))}</b><em>${scShow(x.r)}</em><small class="${c}">${esc(t)}</small></li>`; }).join('')}</ul>
+      <ul class="lv-row">${nb.list.map((x, i) => { const [c, t] = rel(x); return `<li style="--i:${i}" data-vs="${key}" data-k="${x.k.id}"><span class="sc-logo">${scMark(x.k)}</span><b>${esc(rkName(x.k))}</b><em>${scShow(x.r)}</em><small class="${c}">${esc(t)}</small></li>`; }).join('')}</ul>
+      ${vsOpenBtn(key)}
       <p class="lv-note">${esc(L.note)}</p></div>`;
   }
   // 과정 창 안: 이 과정의 해외 대학 이름을 누르면 바로 아래에 비교가 나온다
@@ -933,13 +963,108 @@
     $('.lv-panel', box).innerHTML = lvPanel(u, PBYID[box.dataset.pid]);
     const go = $('[data-go-rank]', box.parentElement); if (go) go.dataset.goRank = u.id;
   });
+  /* ---------- 학교 나란히 비교 (값: src/compare.json, 문구: i18n 의 vs) ---------- */
+  const TV = T.vs, CP = D.compare || { univ: {}, inst: {} };
+  const LOC = document.documentElement.lang || 'ko';
+  const vsInt = n => new Intl.NumberFormat(LOC, { numberingSystem: 'latn' }).format(n);
+  const vsMonth = m => new Intl.DateTimeFormat(LOC, { month: 'short', numberingSystem: 'latn' }).format(new Date(2026, m - 1, 1));
+  const vsDots = a => a.map(esc).join('\u00a0· ');   // 줄이 가운뎃점으로 시작하지 않게
+  const vsMax = () => NARROW() ? 3 : 4;
+  const vsRange = s => `<bdi dir="ltr">${esc(String(s).replace('-', '–'))}</bdi>`;
+  // cols: [{ name, sub, mark, me }], rows: [{ k, v: [칸마다 HTML 또는 ''], wide, rank }]. 모든 칸이 빈 줄은 뺀다
+  function vsTable(cols, rows) {
+    return `<div class="vs" role="table" aria-label="${esc(TV.title)}" style="--n:${cols.length}">
+      <div class="vs-row vs-head" role="row"><span class="vs-k" role="columnheader"><span class="sr-only">${esc(TV.title)}</span></span>${cols.map(c => `<div class="vs-c${c.me ? ' is-me' : ''}" role="columnheader">${c.mark ? `<span class="sc-logo">${c.mark}</span>` : ''}<b>${esc(c.name)}</b>${c.sub ? `<small>${esc(c.sub)}</small>` : ''}</div>`).join('')}</div>
+      ${rows.filter(r => r.v.some(Boolean)).map(r => `<div class="vs-row${r.wide ? ' is-wide' : ''}${r.rank ? ' is-rank' : ''}" role="row"><span class="vs-k" role="rowheader">${esc(r.k)}</span>${r.v.map((v, i) => `<div class="vs-c${cols[i].me ? ' is-me' : ''}" role="cell" data-n="${esc(cols[i].name)}">${v || `<span class="vs-no">${esc(r.rank ? TR.none : TV.none)}</span>`}</div>`).join('')}</div>`).join('')}</div>`;
+  }
+  // 대학끼리: 순위 · 위치 · 설립 · 규모. us 는 순위표의 학교, subs 는 함께 볼 전공 순위
+  function vsUni(us, subs, me, extra = []) {
+    const f = u => CP.univ[u.id] || {}, L = TV.rows, num = (v, t) => v == null ? '' : esc(fmt(t, { n: vsInt(v) }));
+    const cols = us.map(u => ({ name: rkName(u), sub: u.kr ? '' : [rkCC(u.cc), u.city].filter(Boolean).join(' · '), mark: u.kr ? scMark(u) : me ? `<b class="vs-abbr">${icon('i-globe')}</b>` : '', me: u === me }));
+    const rank = (k, get) => ({ k, rank: true, v: us.map(u => get(u) ? scShow(get(u)) : '') });
+    return vsTable(cols, [
+      rank(TR.metrics.qs, u => u.qs), rank(TR.metrics.the, u => u.the), ...subs.map(s => rank('QS ' + TR.subjects[s], u => (u.sub || {})[s])),
+      ...extra,
+      { k: L.est, v: us.map(u => f(u).est ? esc(fmt(TV.year, { n: f(u).est })) : '') },
+      { k: L.own, v: us.map(u => f(u).own ? esc(TV[f(u).own]) : '') },
+      { k: L.stu, v: us.map(u => (f(u).stuAbout ? '≈' : '') + num(f(u).stu, TV.people)) },
+      { k: L.ratio, v: us.map(u => num(f(u).ratio, TV.people)) },
+      { k: L.intl, v: us.map(u => f(u).intl == null ? '' : `<bdi dir="ltr">${f(u).about ? '≈' : ''}${f(u).intl}%</bdi>`) }
+    ]) + `<p class="vs-src">${us.some(u => f(u).own === 'fnd') ? esc(TV.fndNote) + ' ' : ''}${esc(fmt(TV.src, { d: CP.checked }))}</p>`;
+  }
+  // 계약 학교끼리: 어학원 · 캠프 · 학교 · 대학
+  const vsKind = p => ({ language: 'language', camp: 'camp', boarding: 'boarding' }[p.route] || 'college');
+  const vsAge = a => { const m = /^(\d+)(\+|-(\d+))$/.exec(a || ''); return !m ? '' : esc(m[3] ? fmt(TV.ageTo, { a: m[1], b: m[3] }) : fmt(TV.ageFrom, { a: m[1] })); };
+  function vsInst(names, kind, pid) {
+    const xs = names.map(n => { const c = CP.inst[n][kind]; return { n, ...c, ...(c.for || {})[pid] }; }), L = TV.rows;   // for: 그 과정에서만 다른 값(예: 몰타 과정의 Cavendish)
+    const row = (k, get, o) => ({ k, v: xs.map(x => get(x) || ''), ...o });
+    const cols = xs.map(x => ({ name: x.n, sub: (x.cities.length > 5 ? [...x.cities.slice(0, 4), '+' + (x.cities.length - 4)] : x.cities).join('\u00a0· ') }));
+    return vsTable(cols, [
+      row(L.lang, x => x.teach && names.length > 1 && new Set(xs.map(y => y.teach)).size > 1 ? esc(T.teachLangs[x.teach]) : ''),
+      row(L.subj, x => esc(TV.items[x.id + '.' + kind] || ''), { wide: true }),
+      row(L.age, x => vsAge(x.age)),
+      row(L.eng, x => x.eng ? `<bdi dir="ltr">${esc(x.eng)}</bdi>` : ''),
+      row(kind === 'camp' ? L.hrsEn : L.hrs, x => !x.hrs ? '' : x.hrsUnit === 60 || (kind === 'camp' && !x.hrsUnit) ? fmt(esc(TV.hours), { n: vsRange(x.hrs) }) : fmt(esc(TV.lessons), { n: vsRange(x.hrs) }) + (x.hrsUnit ? `<small>${esc(fmt(TV.min, { n: x.hrsUnit }))}</small>` : '')),
+      row(L.cls, x => x.clsMax || x.clsAvg ? `${x.clsMax ? esc(fmt(TV.clsMax, { n: x.clsMax })) : ''}${x.clsAvg ? `<small>${esc(fmt(TV.clsAvg, { n: x.clsAvg }))}</small>` : ''}` : ''),
+      row(kind === 'camp' ? L.when : L.start, x => !x.start ? '' : x.start === 'mon' ? esc(TV.mon) : vsDots(x.start.split(',').map(vsMonth))),
+      row(L.stay, x => x.stay ? vsDots(x.stay.map(s => TV.stay[s])) : '', { wide: true }),
+      row(kind === 'college' ? L.degree : L.cert, x => vsDots(x.cert || []), { wide: true }),
+      row(L.exam, x => vsDots(x.exam || []), { wide: true }),
+      row(L.est, x => x.est ? esc(fmt(TV.year, { n: x.est })) : '')
+    ]) + `<p class="vs-src">${esc(fmt(TV.srcInst, { d: CP.checked }))}${kind === 'language' ? ' ' + esc(TV.beg) : ''}</p>`;
+  }
+  // 과정 창 안의 비교표. 학교가 많으면 이름을 눌러 바꿔 본다
+  function vsSet(p, set) {
+    if (set === 'inst') return p.inst.filter(n => (CP.inst[n] || {})[vsKind(p)]).map(n => ({ id: n, name: n }));
+    if (p.route === 'language') return [];   // 어학 과정의 표에는 가르치는 어학원만 넣는다
+    const S = SCH[p.id];
+    return (S ? S.items.map(s => ({ ...s, ...(RKBY[s.id] || {}), kr: false })) : RK ? RK.overseas.filter(u => (u.programs || []).includes(p.id)) : []).map(u => ({ id: u.id, name: S ? TS.items[u.id].short : rkName(u), u }));
+  }
+  function vsBody(p, set, sel) {
+    const all = vsSet(p, set), xs = sel.map(id => all.find(x => x.id === id));
+    if (set === 'inst') return vsInst(xs.map(x => x.id), vsKind(p), p.id);
+    const us = xs.map(x => x.u), S = SCH[p.id];
+    const subs = [...new Set(p.fields.map(f => F2S[f]).filter(s => s && us.some(u => (u.sub || {})[s])))];
+    return vsUni(us, subs, null, S ? [{ k: TS.seatsNon, v: us.map(u => esc(scSeats(u.seats.non))) }, { k: TS.krList, v: us.map(u => esc(u.krList ? TS.krListYes : TS.krListNo)) }] : []);
+  }
+  function vsBlock(p) {
+    return ['univ', 'inst'].map(set => {
+      const all = vsSet(p, set); if (all.length < 2) return '';
+      const sel = all.slice(0, vsMax()).map(x => x.id);
+      return `<section class="vsb" data-pid="${p.id}" data-set="${set}"><p class="pm-h">${esc(TV.title)}</p><p class="lv-lead">${esc(set === 'inst' ? TV.leadInst : TV.lead)}${all.length > sel.length ? ' ' + esc(fmt(TV.pick, { n: vsMax() })) : ''}</p>
+        ${all.length > sel.length ? `<div class="lv-tabs" role="group" aria-label="${esc(TV.title)}">${all.map(x => `<button type="button" data-vs-pick="${esc(x.id)}" aria-pressed="${sel.includes(x.id)}">${esc(x.name)}</button>`).join('')}</div>` : ''}
+        <div class="vs-out">${vsBody(p, set, sel)}</div></section>`;
+    }).join('');
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-vs-pick]'); if (!b) return;
+    const box = b.closest('.vsb'), p = PBYID[box.dataset.pid], id = b.dataset.vsPick, btns = $$('[data-vs-pick]', box);
+    let sel = box.vsSel || btns.filter(x => x.getAttribute('aria-pressed') === 'true').map(x => x.dataset.vsPick);
+    if (sel.includes(id)) { if (sel.length <= 2) { toast(TV.min2, { icon: 'i-info' }); return; } sel = sel.filter(x => x !== id); }
+    else sel = [...sel, id].slice(-vsMax());   // 자리가 차면 먼저 고른 학교가 빠진다
+    box.vsSel = sel;
+    btns.forEach(x => x.setAttribute('aria-pressed', sel.includes(x.dataset.vsPick)));
+    const order = btns.map(x => x.dataset.vsPick).filter(x => sel.includes(x));
+    $('.vs-out', box).innerHTML = vsBody(p, box.dataset.set, order);
+  });
+  // 엠블럼(또는 "나란히 비교하기")을 누르면 해외 대학과 국내 대학을 한 창에 놓는다. data-vs="해외 id|국내 id,…|전공 순위,…"
+  const vsKey = (u, ks, subs) => esc(`${u.id}|${ks.map(k => k.id).join(',')}|${subs.join(',')}`);
+  const vsOpenBtn = key => `<button type="button" class="vs-open" data-vs="${key}">${esc(TV.open)}${icon('i-arrow')}</button>`;
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-vs]'); if (!b) return;
+    const [uid, ks, ss] = b.dataset.vs.split('|'), on = b.dataset.k || '', S = Object.values(SCH).flatMap(x => x.items).find(x => x.id === uid);
+    const u = { ...(S || {}), ...(RKBY[uid] || {}), kr: false }; if (!u.id) return;
+    const kr = ks.split(',').map(k => RKBY[k]).filter(Boolean).sort((a, z) => (z.id === on) - (a.id === on)).slice(0, vsMax() - 1);   // 휴대폰은 3칸(해외 1 · 국내 2). 누른 학교가 맨 앞이라 빠지지 않는다
+    $('#vsSheet').innerHTML = `<header class="sheet-h"><h2 id="dlgVsT">${esc(TV.title)}</h2><button class="icon-btn js-close" aria-label="${esc(T.ui.close)}">${icon('i-close')}</button></header><div class="vs-in">${vsUni([u, ...kr], ss ? ss.split(',') : [], u)}<p class="vs-src">${esc(TR.lv.note)}</p></div>`;
+    openDlg($('#dlgVs'));
+  });
+
   // 휴대폰에서는 옆 카드 대신 아래에서 올라오는 창으로 보여 준다
   const rkPhone = matchMedia('(max-width: 820px)');
   function rkSheet() {
     if (!rkPhone.matches) return;
     $('#levelSheet').innerHTML = `<div class="pm-x"><button class="icon-btn pm-close js-close" aria-label="${esc(T.ui.close)}">${icon('i-close')}</button></div><div class="rk-card">${rkCardEl.innerHTML}</div>`;
     const h = $('#levelSheet h3'); if (h) h.id = 'dlgLevelT';
-    $('#levelSheet').scrollTop = 0;
     openDlg($('#dlgLevel'));
   }
   function rkSelect(id, scroll) {
@@ -1089,18 +1214,20 @@
       if (x.type !== g) { g = x.type; html += `<p class="pal-g">${esc(T.search[g])}</p>`; }
       html += `<button class="pal-item" role="option" data-i="${i}" aria-selected="${i === 0}"><b>${hl(x.title, words[0] || '')}</b><span>${esc(x.sub)}</span>${icon('i-arrow')}</button>`;
     });
-    palRes.innerHTML = html;
+    palRes.innerHTML = html; palRes.scrollTop = 0;
   }
   function palGo(i) {
     const x = palItems[i]; if (!x) return;
-    closeDlg(dlgSearch);
+    // 비교 창은 여기서 닫는다. 질문은 뒤쪽 본문에 있으니 열린 창을 모두 닫고 간다
+    const all = x.type === 'faq' ? $$('dialog[open]') : [dlgSearch, $('#dlgVs')], many = x.type === 'faq' && all.length > 1;
+    all.forEach(closeDlg);
     setTimeout(() => {
       if (x.type === 'programs') openProgram(x.id);
       else if (x.type === 'fields') openField(x.id);
       else { const d = $('#faq-' + x.id); if (d) { d.open = true; d.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'center' }); } }
-    }, 200);
+    }, many ? 400 : 200);
   }
-  function openSearch() { palQ.value = ''; palRender(); openDlg(dlgSearch); setTimeout(() => palQ.focus(), 30); }
+  function openSearch() { palQ.value = ''; palRender(); openDlg(dlgSearch); palRes.scrollTop = 0; setTimeout(() => palQ.focus(), 30); }
   $$('.js-search-open').forEach(b => b.addEventListener('click', openSearch));
   palQ.addEventListener('input', palRender);
   palQ.addEventListener('keydown', e => {

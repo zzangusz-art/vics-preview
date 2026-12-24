@@ -25,15 +25,15 @@
   --hdr-h: 72px;
   --ease: cubic-bezier(.22, .61, .36, 1);
   --ease-out: cubic-bezier(.16, 1, .3, 1);
-  --ff: "Noto Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ff: "VCIS Sans", "Noto Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
   --shadow-1: 0 1px 2px rgba(11, 22, 38, .06), 0 8px 24px rgba(11, 22, 38, .06);
   --shadow-2: 0 2px 6px rgba(11, 22, 38, .08), 0 24px 60px rgba(11, 22, 38, .16);
   color-scheme: light;
 }
-html[data-lang="ja"] { --ff: "Noto Sans JP", "Noto Sans KR", system-ui, sans-serif; }
-html[data-lang="zh"] { --ff: "Noto Sans SC", "Noto Sans KR", system-ui, sans-serif; }
-html[data-lang="ar"] { --ff: "Noto Sans Arabic", "Noto Sans KR", system-ui, sans-serif; }
-html[data-lang="el"], html[data-lang="vi"] { --ff: "Noto Sans", "Noto Sans KR", system-ui, sans-serif; }
+html[data-lang="ja"] { --ff: "VCIS Latin", "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", Meiryo, "VCIS Sans", system-ui, sans-serif; }
+html[data-lang="zh"] { --ff: "VCIS Latin", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "VCIS Sans", system-ui, sans-serif; }
+html[data-lang="ar"] { --ff: "Noto Sans Arabic", "VCIS Sans", system-ui, sans-serif; }
+html[data-lang="el"], html[data-lang="vi"] { --ff: "Noto Sans", "VCIS Sans", system-ui, sans-serif; }
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -44,6 +44,9 @@ img, video, canvas, svg { display: block; max-width: 100%; }
 img { height: auto; }
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
+/* 직접 치는 글자는 기기 글꼴: 우리 글꼴에는 화면에 쓰는 글자만 있어 '윤' 같은 글자가 다른 모양으로 섞인다 */
+input, textarea { font-family: system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; }
+input::placeholder, textarea::placeholder { font-family: var(--ff); }
 button { cursor: pointer; background: none; border: 0; padding: 0; }
 h1, h2, h3, h4, p { margin: 0; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
@@ -193,6 +196,9 @@ html[data-lang="ko"] .hero-h1 { max-width: none; }
 .finder-panel .btn { height: 50px; }
 .finder-out { grid-column: 1 / -1; min-height: 1.4em; font-size: 13px; color: var(--gold-2); padding-inline: 8px; }
 
+/* 처음 뜰 때: 첫 화면 아래쪽은 글꼴이 다 온 뒤 한 번에 배치한다(vics.js 의 cvOff 가 끈다) */
+.cv main > section:not(.hero) { content-visibility: auto; contain-intrinsic-size: auto 1100px; }
+
 /* ---------- 섹션 공통 ---------- */
 .sec { position: relative; padding: clamp(80px, 11vw, 150px) 0; }
 .sec-h { max-width: 780px; margin-bottom: clamp(36px, 5vw, 64px); }
@@ -200,8 +206,9 @@ html[data-lang="ko"] .hero-h1 { max-width: none; }
 .kicker-light { color: var(--gold-2); }
 .sec h2, .seq h2 { font-size: clamp(30px, 4.2vw, 60px); font-weight: 800; line-height: 1.12; letter-spacing: -.035em; }
 .sec-lead { margin-top: 20px; font-size: clamp(15px, 1.2vw, 18px); color: var(--muted); max-width: 680px; }
-.reveal { opacity: 0; transform: translateY(28px); transition: opacity .9s var(--ease-out), transform .9s var(--ease-out); transition-delay: var(--d, 0s); }
-.reveal.is-in { opacity: 1; transform: none; }
+/* 내용은 처음부터 보이고 살짝 올라오기만 한다. 투명하게 숨기면 빨리 내릴 때 빈 화면이 보인다 */
+.reveal { transform: translateY(16px); transition: transform .5s var(--ease-out); transition-delay: var(--d, 0s); }
+.reveal.is-in { transform: none; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { padding: 6px 12px; border-radius: 999px; background: var(--paper-2); font-size: 13px; font-weight: 500; color: var(--navy); }
 
@@ -659,6 +666,8 @@ html[data-lang="ko"] .hero-h1 { max-width: none; }
 .sheet { border: 0; padding: 0; color: var(--text); background: var(--paper); max-width: none; max-height: none; overflow: hidden; }
 .sheet::backdrop { background: rgba(6, 12, 22, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .sheet[open] { display: flex; flex-direction: column; }
+/* 닫는 동작은 .is-closing 이 맡는다. 닫힌 뒤에도 전환이 남아 있으면 창이 다시 불투명해지며 한 번 더 나타난다 */
+.sheet:not([open]), .sheet:not([open])::backdrop { transition: none; }
 .sheet-in { display: flex; flex-direction: column; min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain; }
 .sheet-h { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px 18px 24px; background: rgba(248, 245, 239, .9); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 .sheet-h h2 { font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
@@ -725,6 +734,38 @@ html[data-lang="ko"] .hero-h1 { max-width: none; }
 .lv-panel { display: grid; gap: 14px; padding: 20px; border-radius: 20px; color: var(--ivory); background: radial-gradient(120% 80% at 100% 0%, rgba(201, 162, 39, .2), rgba(201, 162, 39, 0) 55%), linear-gradient(160deg, var(--navy), var(--ink)); }
 .lv-t { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-top: 4px; font-size: 19px; line-height: 1.3; }
 .lv-t em { font-style: normal; font-weight: 900; font-size: 22px; color: var(--gold-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* 학교 나란히 비교 */
+.vsb { display: grid; gap: 12px; min-width: 0; }
+.vsb .pm-h { margin-bottom: 0; }
+.vs { min-width: 0; border-radius: 20px; background: #fff; border: 1px solid var(--line); overflow: hidden; }
+.vs-row { display: grid; grid-template-columns: 124px repeat(var(--n), minmax(0, 1fr)); }
+.vs-row + .vs-row { border-top: 1px solid var(--line); }
+.vs-k { padding: 13px 8px 13px 16px; font-size: 12.5px; font-weight: 600; line-height: 1.45; color: var(--muted); }
+[dir="rtl"] .vs-k { padding: 13px 16px 13px 8px; }
+.vs-c { padding: 13px 10px; font-size: 14.5px; font-weight: 600; line-height: 1.45; min-width: 0; font-variant-numeric: tabular-nums; }
+.vs-c.is-me { background: rgba(201, 162, 39, .1); }
+.vs-c small { display: block; margin-top: 1px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.vs-head .vs-c { padding: 16px 10px 14px; }
+.vs-head .vs-c > b { display: block; font-size: 15px; font-weight: 800; line-height: 1.35; letter-spacing: -.01em; }
+.vs-head .sc-logo { max-width: none; width: 100%; height: 76px; padding: 6px 0; margin-bottom: 8px; border-radius: 12px; justify-content: flex-start; background: transparent; }
+.vs-head .sc-logo img { max-height: 64px; }
+.vs-head .is-me .sc-logo { border: 0; }
+.vs-head .is-me .vs-abbr { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: var(--gold-ink); background: rgba(201, 162, 39, .16); }
+.vs-abbr .i { width: 26px; height: 26px; }
+.vs-row.is-rank .vs-c { font-size: 17px; font-weight: 800; }
+.vs-row.is-rank .vs-k { padding-top: 16px; }
+.vs-row.is-wide .vs-c { font-size: 13.5px; font-weight: 500; line-height: 1.55; }
+.vs-no { font-size: 13px; font-weight: 500; color: var(--muted-2); }
+.vs-src { font-size: 12px; line-height: 1.6; color: var(--muted); }
+.modal-vs { width: min(980px, calc(100vw - 24px)); }
+.vs-in { display: grid; gap: 12px; padding: 6px 24px 28px; }
+.vs-open { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 999px; font-size: 15px; font-weight: 700; color: var(--ink); background: linear-gradient(135deg, var(--gold-2), var(--gold)); transition: transform .2s var(--ease), box-shadow .2s; }
+.vs-open:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(201, 162, 39, .28); }
+.vs-open .i { width: 18px; height: 18px; }
+.sc-cmp li[data-vs] { cursor: pointer; }
+.lv-row li[data-vs] { cursor: pointer; transition: background-color .2s, border-color .2s; }
+.lv-row li[data-vs]:hover { background: rgba(255, 255, 255, .14); border-color: var(--gold-2); }
+
 /* 휴대폰: 순위표에서 누르면 아래에서 올라오는 비교 창 */
 .modal-level { width: min(560px, calc(100vw - 24px)); background: var(--ink); }
 .modal-level .rk-card { position: static; border-radius: 0; box-shadow: none; min-height: 0; padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); }
@@ -1138,6 +1179,31 @@ kbd { font-family: inherit; font-size: 11px; padding: 3px 7px; border-radius: 6p
   .rk-hint { display: block; padding: 12px 16px; font-size: 13px; line-height: 1.55; color: var(--gold-ink); background: rgba(201, 162, 39, .1); border-bottom: 1px solid var(--line); }
   .rk-card { gap: 14px; }
   .lv-panel { padding: 16px 14px; }
+  /* 비교표: 항목 이름을 위에 두고 학교를 나란히. 긴 글은 학교마다 한 줄씩 */
+  .vs-row { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .vs-k, [dir="rtl"] .vs-k { grid-column: 1 / -1; padding: 10px 12px 0; font-size: 11.5px; }
+  .vs-c { padding: 3px 6px 11px 12px; font-size: 13.5px; }
+  [dir="rtl"] .vs-c { padding: 3px 12px 11px 6px; }
+  .vs-c.is-me { background: none; color: var(--gold-ink); }
+  .vs-head .vs-k { display: none; }
+  .vs-head .vs-c { padding: 14px 6px 12px 12px; }
+  [dir="rtl"] .vs-head .vs-c { padding: 14px 12px 12px 6px; }
+  .vs-head .vs-c > b { font-size: clamp(9.5px, 3.3vw, 13px); }
+  /* 글자 폭이 넓은 언어: 영문 교명과 긴 낱말이 중간에서 끊기지 않게 */
+  html:is([data-lang="el"], [data-lang="vi"], [data-lang="ar"]) .vs-head .vs-c > b { font-size: clamp(9.5px, 3vw, 13px); letter-spacing: -.02em; }
+  html[data-lang="el"] .vs-row:not(.is-rank, .is-wide, .vs-head) .vs-c { font-size: clamp(9.5px, 3.05vw, 13px); letter-spacing: -.02em; }
+  .vs-head .vs-c small { font-size: 11px; line-height: 1.4; }
+  .vs-head .sc-logo { height: 56px; padding: 2px 0; }
+  .vs-head .sc-abbr { font-size: 12px; letter-spacing: -.02em; white-space: nowrap; }
+  .vs-head .sc-logo img { max-height: 50px; }
+  .vs-row.is-rank .vs-c { font-size: 15px; }
+  .vs-row.is-rank .vs-k { padding-top: 10px; }
+  .vs-head .is-me .vs-abbr { width: 44px; height: 44px; }
+  .vs-row.is-rank .vs-no { font-size: 12px; }
+  .vs-row.is-wide .vs-c { grid-column: 1 / -1; padding: 5px 12px 5px; font-size: 13.5px; }
+  .vs-row.is-wide .vs-c:last-child { padding-bottom: 12px; }
+  .vs-row.is-wide .vs-c::before { content: attr(data-n); display: block; font-size: 12px; font-weight: 700; color: var(--navy); }
+  .vs-in { padding: 4px 14px calc(24px + env(safe-area-inset-bottom)); }
   .lv-row { gap: 7px; }
   .lv-row li { padding: 7px 6px 12px; border-radius: 15px; }
   .lv-row .sc-logo { height: 84px; padding: 8px; border-radius: 10px; margin-bottom: 6px; }
@@ -1226,7 +1292,7 @@ kbd { font-family: inherit; font-size: 11px; padding: 3px 7px; border-radius: 6p
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
-  .reveal { opacity: 1; transform: none; }
+  .reveal { transform: none; }
   .hero { height: auto; }
   .hero-stick { position: relative; }
   .hero-h1 .ln > span, .hero-eyebrow, .hero-lead, .hero-cta, .stat { opacity: 1 !important; transform: none !important; }
